@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState, type ComponentType } from "react";
 import { GROUPS6 } from "@/lib/siteMap";
-import { ArrowLeft, BadgeDollarSign, Banknote, BriefcaseBusiness, CalendarDays, ClipboardList, FileCheck2, HeartPulse, Languages, Link2, PiggyBank, Receipt, Ruler, ShieldAlert, Smartphone, Store, Wrench, Zap } from "lucide-react";
+import { ArrowLeft, BadgeDollarSign, ClipboardList, FileCheck2, HeartPulse, PiggyBank, ShieldAlert, Smartphone, Wrench } from "lucide-react";
 
 const Loading = () => <div className="rounded-2xl bg-emerald-950/60 border border-emerald-800 p-8 text-center text-sm text-emerald-100/70">Loading…</div>;
 const load = (f: () => Promise<{ default: ComponentType }>) => dynamic(f, { ssr: false, loading: Loading });
@@ -12,22 +12,13 @@ interface Tool { id: string; name: string; blurb: string; icon: React.ReactNode;
 
 const COMMON: Tool[] = [
   { id: "data", name: "Data & airtime budget", blurb: "Log recharges, see your costliest month and network.", icon: <Smartphone className="w-5 h-5" />, C: load(() => import("./DataBudget")) },
-  { id: "debts", name: "Debt & loan tracker", blurb: "Who owes you, who you owe, with reminders.", icon: <Banknote className="w-5 h-5" />, C: load(() => import("./DebtTracker")) },
-  { id: "shop", name: "Shop ledger & stock", blurb: "Daily sales, expenses and profit. No signup.", icon: <Store className="w-5 h-5" />, C: load(() => import("./ShopLedger")) },
   { id: "savings", name: "Savings & school fees", blurb: "Monthly target and a term-start countdown.", icon: <PiggyBank className="w-5 h-5" />, C: load(() => import("./SavingsPlanner")) },
-  { id: "units", name: "Units & measures", blurb: "Plots, acres, kg, litres, and your own derica.", icon: <Ruler className="w-5 h-5" />, C: load(() => import("./UnitsConverter")) },
   { id: "health", name: "Health basics", blurb: "Fever first-aid, child vaccines, clinics, medicine alarms.", icon: <HeartPulse className="w-5 h-5" />, C: load(() => import("./HealthBasics")) },
   { id: "docs", name: "Document checklists", blurb: "NIN, passport, licence, CAC and JAMB.", icon: <FileCheck2 className="w-5 h-5" />, C: load(() => import("./DocChecklists")) },
-  { id: "holidays", name: "Holidays & travel", blurb: "Public holidays, Sallah and Christmas planning.", icon: <CalendarDays className="w-5 h-5" />, C: load(() => import("./HolidayCalendar")) },
-  { id: "phrases", name: "Phrasebook with voice", blurb: "Pidgin, Yorùbá, Hausa and Igbo phrases, spoken.", icon: <Languages className="w-5 h-5" />, C: load(() => import("./Phrasebook")) },
 ];
 const TECH: Tool[] = [
-  { id: "invoice", name: "Invoice maker", blurb: "PDF invoice in ₦ or $, share on WhatsApp.", icon: <Receipt className="w-5 h-5" />, C: load(() => import("./InvoiceMaker")) },
   { id: "usd", name: "Dollar income tracker", blurb: "Earnings at your rate, minus fees.", icon: <BadgeDollarSign className="w-5 h-5" />, C: load(() => import("./DollarTracker")) },
-  { id: "power", name: "Power planner", blurb: "Size an inverter, battery, solar or generator.", icon: <Zap className="w-5 h-5" />, C: load(() => import("./PowerPlanner")) },
-  { id: "qr", name: "Link & QR generator", blurb: "WhatsApp click-to-chat and payment-details QR.", icon: <Link2 className="w-5 h-5" />, C: load(() => import("./LinkQr")) },
   { id: "phish", name: "Phishing & URL checker", blurb: "Spot look-alike bank links with simple rules.", icon: <ShieldAlert className="w-5 h-5" />, C: load(() => import("./PhishingChecker")) },
-  { id: "jobs", name: "Job & gig tracker", blurb: "Applications, interviews and follow-ups.", icon: <BriefcaseBusiness className="w-5 h-5" />, C: load(() => import("./JobTracker")) },
 ];
 const ALL = [...COMMON, ...TECH];
 
@@ -74,7 +65,7 @@ export function ToolsHub() {
   return (
     <div>
       <h1 className="font-display font-bold text-3xl text-white flex items-center gap-2"><Wrench className="w-7 h-7 text-amber-300" /> Toolkit</h1>
-      <p className="text-sm text-emerald-100/80 mt-1 mb-6">Fifteen everyday tools, in six groups. They work without an account, keep your records on this device, and most work offline.</p>
+      <p className="text-sm text-emerald-100/80 mt-1 mb-6">Six everyday tools. They work without an account, keep your records on this device, and most work offline.</p>
       {GROUPS6.map((g) => {
         const ids = g.items.filter((i) => i.k === "t").map((i) => i.id);
         const tools = ids.map((x) => ALL.find((t) => t.id === x)).filter(Boolean) as Tool[];

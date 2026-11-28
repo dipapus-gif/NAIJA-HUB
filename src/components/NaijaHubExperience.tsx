@@ -482,8 +482,8 @@ export function NaijaHubExperience() {
       <section className="border-b border-emerald-900/70 bg-[#082018]">
         <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row md:items-center gap-4">
           <div className="flex-1">
-            <h2 className="font-display font-bold text-xl text-white">{pick(lang, "New: the Toolkit, 15 tools for everyday life and work", "New: Toolkit, 15 tools for hustle and work", "Tuntun: Àpótí irinṣẹ́, irinṣẹ́ 15", "Sabo: Akwatin kayan aiki, kayan aiki 15", "Ọhụrụ: Igbe ngwa, ngwa 15")}</h2>
-            <p className="text-sm text-emerald-100/80 mt-1">Data budget, debts, shop ledger, school fees, units, health basics, documents, holidays, invoices, power planner and more.</p>
+            <h2 className="font-display font-bold text-xl text-white">{pick(lang, "New: the Toolkit, 6 tools for everyday life, plus flights and apartments", "New: Toolkit, 6 tools for hustle, plus flights and house", "Tuntun: Àpótí irinṣẹ́, irinṣẹ́ 6", "Sabo: Akwatin kayan aiki, kayan aiki 6", "Ọhụrụ: Igbe ngwa, ngwa 6")}</h2>
+            <p className="text-sm text-emerald-100/80 mt-1">Data budget, school fees and savings, health basics, documents, dollar income, local flights and an apartment finder.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/tools" className="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold">Open Toolkit</Link>

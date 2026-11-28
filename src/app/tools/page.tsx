@@ -4,7 +4,7 @@ import { ToolsHub } from "@/components/tools/ToolsHub";
 
 export const metadata: Metadata = {
   title: "Toolkit — Naija Hub",
-  description: "Data budget, debt tracker, shop ledger, savings planner, unit converter, health basics, document checklists, invoices, power planner and more.",
+  description: "Data budget, savings and school fees, health basics, document checklists, dollar income tracker and phishing checker.",
 };
 
 export default function ToolsPage() {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Activity, HeartPulse, Menu, Search, Users, X } from "lucide-react";
 import { COPY, pick } from "@/lib/i18n";
-import { GROUPS6, TOOL_LIST } from "@/lib/siteMap";
+import { GROUPS6, PAGE_NAMES, TOOL_LIST } from "@/lib/siteMap";
 import { useLang } from "@/lib/useLang";
 
 interface Props { onJumpUtility?: (key: string) => void }
@@ -21,14 +21,8 @@ const lsJson = <T,>(k: string, d: T): T => {
 function readActivity(): Act[] {
   const out: Act[] = [];
   const t = new Date().toISOString().slice(0, 10);
-  const debts = lsJson<{ paid: boolean }[]>("nh_debts", []).filter((d) => !d.paid).length;
-  if (debts) out.push({ label: `${debts} open debt${debts > 1 ? "s" : ""}`, href: "/tools#debts" });
-  const shop = lsJson<{ date: string }[]>("nh_shop_entries", []).filter((e) => e.date === t).length;
-  if (shop) out.push({ label: `${shop} shop entr${shop > 1 ? "ies" : "y"} today`, href: "/tools#shop" });
   const recharges = lsJson<unknown[]>("nh_data_budget", []).length;
   if (recharges) out.push({ label: `${recharges} recharge${recharges > 1 ? "s" : ""} logged`, href: "/tools#data" });
-  const jobs = lsJson<unknown[]>("nh_jobs", []).length;
-  if (jobs) out.push({ label: `${jobs} job application${jobs > 1 ? "s" : ""}`, href: "/tools#jobs" });
   const pays = lsJson<unknown[]>("nh_usd_income", []).length;
   if (pays) out.push({ label: `${pays} dollar payment${pays > 1 ? "s" : ""} tracked`, href: "/tools#usd" });
   const meds = lsJson<unknown[]>("nh_meds", []).length;
@@ -69,7 +63,7 @@ export function SideMenu({ onJumpUtility }: Props) {
 
   const match = (s: string) => !q.trim() || s.toLowerCase().includes(q.trim().toLowerCase());
   const nameOf = (k: string, id: string) =>
-    k === "u" ? t[id as keyof typeof t].name : k === "t" ? TOOL_LIST.find((x) => x.id === id)?.name ?? id : "NAFDAC checker";
+    k === "u" ? t[id as keyof typeof t].name : k === "t" ? TOOL_LIST.find((x) => x.id === id)?.name ?? id : PAGE_NAMES[id] ?? id;
   const groups = useMemo(
     () => GROUPS6.map((g) => ({ ...g, items: g.items.map((i) => ({ ...i, name: nameOf(i.k, i.id) })).filter((i) => match(i.name) || match(g.name)) })).filter((g) => g.items.length > 0),
     [t, q], // eslint-disable-line react-hooks/exhaustive-deps

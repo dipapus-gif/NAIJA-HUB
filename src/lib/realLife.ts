@@ -3,7 +3,7 @@
  * People are fictional. Every naira figure is an ILLUSTRATIVE EXAMPLE worked out in the card so you can
  * check the arithmetic; it is not a quote of today's market price. Swap in your own numbers in the tool.
  */
-export type Group = "Power & fuel" | "Market & rates" | "My business" | "Savings & bills" | "Safe & verified" | "Life & health";
+export type Group = "Power & fuel" | "Market & rates" | "Savings & bills" | "Safe & verified" | "Life & health" | "Travel & home";
 
 export interface RealLife {
   id: string;
@@ -49,55 +49,34 @@ export const REAL_LIFE: RealLife[] = [
     story: "A text says his account is blocked and asks him to tap a link. He checks it first and finds the warning signs.",
     maths: "Losing an example ₦50,000 to one fake link is the same as 50,000 ÷ 3,000 =", result: "about 16 months of a ₦3,000 data bundle. Checking takes a minute." },
 
-  // ---- the toolkit (15)
+  // ---- the toolkit (6) and travel pages
   { id: "data", name: "Data & airtime budget", group: "Savings & bills", href: T("data"), who: "Ife, undergraduate in Ibadan",
     story: "Ife logs each recharge to see which month and which network eat the most.",
     maths: "Four recharges of an example ₦2,000 a month: 4 × 2,000 =", result: "₦8,000 a month, so a bigger plan might be cheaper per GB." },
-  { id: "debts", name: "Debt & loan tracker", group: "My business", href: T("debts"), who: "Chika, trader in Aba",
-    story: "Chika writes down who owes her and who she owes, with a reminder date for each.",
-    maths: "Three customers owing an example ₦15,000, ₦8,000 and ₦22,000:", result: "₦45,000 she can now chase on a set day." },
-  { id: "shop", name: "Shop ledger & stock", group: "My business", href: T("shop"), who: "Alhaji Bello, provision shop in Kaduna",
-    story: "He records daily sales and expenses so he knows his real profit, not just how busy the shop felt.",
-    maths: "Sales of ₦85,000 minus an example ₦62,000 for stock and costs:", result: "₦23,000 profit for the day." },
   { id: "savings", name: "Savings & school fees", group: "Savings & bills", href: T("savings"), who: "Funmi, mother of two in Ogun",
     story: "Funmi sets a monthly target and watches the countdown to the next term.",
     maths: "An example ₦240,000 in fees due in 6 months: 240,000 ÷ 6 =", result: "₦40,000 to set aside each month." },
-  { id: "units", name: "Units & measures", group: "Life & health", href: T("units"), who: "Dayo, buying land in Ogun",
-    story: "Dayo converts plots, acres and square metres so he knows exactly how much land a price covers.",
-    maths: "A plot listed at ₦9,000,000 for 600 m²: 9,000,000 ÷ 600 =", result: "₦15,000 per square metre to compare with other offers." },
   { id: "health", name: "Health basics", group: "Life & health", href: T("health"), who: "Hauwa, new mother in Sokoto",
     story: "Hauwa keeps her baby's vaccine dates and medicine alarms in one place. The tool gives first-aid basics, not a diagnosis.",
     maths: "Missing one clinic visit can mean another trip. An example ₦2,000 transport each way:", result: "₦4,000 per missed visit avoided by an on-time reminder." },
   { id: "docs", name: "Document checklists", group: "Life & health", href: T("docs"), who: "Obinna, applying for a passport",
     story: "Obinna checks what to bring for NIN, passport, licence, CAC or JAMB before he leaves home. Confirm fees at the official office.",
     maths: "A second trip because one paper was missing, at an example ₦3,000 return transport:", result: "₦3,000 and a lost day avoided." },
-  { id: "holidays", name: "Holidays & travel", group: "Life & health", href: T("holidays"), who: "Ngozi, travelling home for Christmas",
-    story: "Ngozi sees the public holidays and plans her trip before fares go up.",
-    maths: "If booking early saves an example ₦5,000 on a ₦25,000 fare, that is 5,000 ÷ 25,000 =", result: "20% off by planning ahead." },
-  { id: "phrases", name: "Phrasebook with voice", group: "Life & health", href: T("phrases"), who: "Tunde, posted to Maiduguri",
-    story: "Tunde learns greetings and market phrases in Hausa and hears them spoken before he arrives.",
-    maths: "Ten phrases a day for a week is 10 × 7 =", result: "70 phrases before his first market day." },
-  { id: "invoice", name: "Invoice maker", group: "My business", href: T("invoice"), who: "Sade, event planner in Lagos",
-    story: "Sade makes a clean PDF invoice in naira or dollars and sends it by WhatsApp.",
-    maths: "Three items of an example ₦120,000, ₦45,000 and ₦35,000 add up to", result: "₦200,000 on one tidy invoice." },
   { id: "usd", name: "Dollar income tracker", group: "Market & rates", href: T("usd"), who: "Kelechi, remote developer in Enugu",
     story: "Kelechi tracks each dollar payment minus fees, at the rate he actually got.",
     maths: "$1,000 less an example $25 fee leaves $975. At an example ₦1,450 per dollar: 975 × 1,450 =", result: "₦1,413,750." },
-  { id: "power", name: "Power planner", group: "Power & fuel", href: T("power"), who: "Nkechi, running a small salon",
-    story: "Nkechi adds up her appliances to see what inverter and battery size she needs.",
-    maths: "A 300 W load for 6 hours is 300 × 6 =", result: "1,800 Wh, so she can size the battery before she buys." },
-  { id: "qr", name: "Link & QR generator", group: "My business", href: T("qr"), who: "Amaka, bakery in Owerri",
-    story: "Amaka prints a WhatsApp click-to-chat QR on her boxes so customers message her straight away.",
-    maths: "If 5 of every 100 box customers scan and order an example ₦6,000 cake, then 5 × 6,000 =", result: "₦30,000 from every 100 boxes. This is an example, not a promise." },
   { id: "nafdac", name: "NAFDAC checker", group: "Safe & verified", href: "/nafdac", who: "Hauwa, buying syrup for her child",
     story: "Before she pays, Hauwa types the NAFDAC number into the checker and confirms it in the official Greenbook.",
     maths: "A wasted purchase of an example ₦4,500 syrup, plus a second one to replace it:", result: "₦9,000 and a worried night avoided. It only confirms registration, not safety." },
   { id: "phish", name: "Phishing & URL checker", group: "Safe & verified", href: T("phish"), who: "Zainab, small-business owner",
     story: "Zainab pastes a suspicious bank link and the tool lists look-alike warning signs before she taps.",
     maths: "One careless tap can cost far more than a minute spent checking.", result: "Check first, tap second." },
-  { id: "jobs", name: "Job & gig tracker", group: "My business", href: T("jobs"), who: "Bola, graduate job-hunting in Lagos",
-    story: "Bola logs each application, interview and follow-up so nothing slips.",
-    maths: "Twenty applications and five follow-ups sent this month:", result: "25 actions she can see on one list." },
+  { id: "flights", name: "Local flights", group: "Travel & home", href: "/flights", who: "Ngozi, flying home for Christmas",
+    story: "Ngozi picks her airports and dates, compares the same route on a flight search and on the airline's own site, then books direct.",
+    maths: "If the same seat is an example ₦8,000 cheaper on one site and she books for three family members: 8,000 × 3 =", result: "₦24,000 saved by comparing for five minutes." },
+  { id: "apartments", name: "Apartment finder", group: "Travel & home", href: "/apartments", who: "Tunde, moving to Abuja for work",
+    story: "Tunde opens the map where he will work and sees apartments, agents and short-lets nearby, then lines up inspections on one day.",
+    maths: "If living closer cuts his daily transport from an example ₦3,000 to ₦1,000, over 22 workdays: 2,000 × 22 =", result: "₦44,000 a month saved on transport." },
 ];
 
-export const GROUPS: Group[] = ["Power & fuel", "Market & rates", "My business", "Savings & bills", "Safe & verified", "Life & health"];
+export const GROUPS: Group[] = ["Power & fuel", "Market & rates", "Savings & bills", "Safe & verified", "Life & health", "Travel & home"];
