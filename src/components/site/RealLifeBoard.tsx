@@ -44,6 +44,7 @@ export function RealLifeBoard() {
               <p className="text-emerald-50/90 mt-1">{r.maths}</p>
               <p className="font-display font-bold text-amber-200 mt-1">{r.result}</p>
             </div>
+            {r0.src && <p className="mt-2 text-[11px] text-emerald-200/60">{T("Checked 28 Nov 2026. Source:")} <a href={r0.src.href} target="_blank" rel="noopener noreferrer" className="underline">{r0.src.label}</a></p>}
             <Link href={r0.href} className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-100 hover:text-amber-300 self-start">
               {T("Try it")} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -53,7 +54,7 @@ export function RealLifeBoard() {
       </ul>
 
       <p className="text-xs text-emerald-200/60 mt-8 max-w-2xl">
-        {T("The people are fictional. Every naira figure is an example worked out on the card so you can check the arithmetic. It is not today's market price and not a promise of savings. Put your own numbers into each tool.")}
+        {T("The people are fictional. Prices and rates on cards with a source were checked on 28 Nov 2026 and change often. Other naira figures are examples. Nothing here is a promise of savings. Put your own numbers into each tool.")}
       </p>
     </div>
   );

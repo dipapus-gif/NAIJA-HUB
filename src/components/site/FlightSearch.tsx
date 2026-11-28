@@ -57,6 +57,12 @@ export function FlightSearch() {
         </a>
       </div>
 
+      <div className="mt-3">
+        <a href="https://www.wakanow.com/flights" target="_blank" rel="noopener noreferrer" className={`${btn} bg-emerald-500 text-stone-950`}>{T("Book on Wakanow")} <ExternalLink className="w-3.5 h-3.5" /></a>
+        <p className="text-xs text-emerald-200/60 mt-2">{T("Wakanow is a separate company. You choose and pay on its site, and Naija Hub is not affiliated with it.")}</p>
+      </div>
+      {from === "LOS" && to === "ABV" || from === "ABV" && to === "LOS" ? <p className="mt-4 text-sm text-emerald-100/90 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3">{T("Recent fares found for Lagos to Abuja: one-way from about $76, return usually $160 to $192 (Momondo, 24 Nov 2026). Fares change daily.")}</p> : null}
+
       <h2 className="font-display font-bold text-lg text-white mt-8">{T("Book direct with the airline")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <a href="https://www.airpeace.com" target="_blank" rel="noopener noreferrer" className={`${btn} border border-emerald-700 text-emerald-100 hover:border-amber-400`}>Air Peace <ExternalLink className="w-3.5 h-3.5" /></a>
