@@ -28,7 +28,7 @@ const CHAPTERS: Chapter[] = [
     video: "https://videos.pexels.com/video-files/29103994/12573651_3840_2160_30fps.mp4",
     local: "/videos/ch1.mp4",
     poster: "/images/story-dawn-commute.jpg",
-    utility: "light",
+    utility: "price",
     scene: "05:59 · LAGOS DAWN",
     en: { title: "Know before you go", body: "Live light status, flood alerts and fares for Lagos, Abuja, Port Harcourt and Kano — before you step outside." },
     pcm: { title: "Sabi before you waka", body: "See if light dey, where flood dey and how much transport be — before you commot house." },
@@ -106,7 +106,7 @@ const FINALE: Record<Lang, string[]> = {
   ig: ["Ndụ kwa ụbọchị,", "n'akpa otu"],
 };
 
-const CHIPS = ["LIGHT", "FUEL", "NAIRA", "AJO", "SCAM-SAFE", "OFFLINE"];
+const CHIPS = ["PRICES", "NAIRA", "AJO", "SCAM-SAFE", "OFFLINE"];
 
 export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -263,7 +263,7 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
                   <Link href="/register" className="px-6 py-3 bg-amber-400 text-stone-950 text-xs font-bold tracking-widest hover:bg-amber-300 transition">
                     {pick(lang, "CREATE FREE ACCOUNT", "OPEN ACCOUNT", "ṢÍ ÀKÀÚNTÌ ỌFẸ́", "BUɗE ASUSU KYAUTA", "MEPEE AKAỤNTỤ N'EFU")}
                   </Link>
-                  <button type="button" onClick={() => onJump("light")} className="px-6 py-3 border border-white/70 text-white text-xs font-bold tracking-widest hover:bg-white hover:text-stone-950 transition cursor-pointer">
+                  <button type="button" onClick={() => onJump("price")} className="px-6 py-3 border border-white/70 text-white text-xs font-bold tracking-widest hover:bg-white hover:text-stone-950 transition cursor-pointer">
                     {pick(lang, "TRY THE TOOLS", "USE AM", "LO ÀWỌN IRINṢẸ́", "YI AMFANI DA KAYAN AIKI", "JIDE NGWA")}
                   </button>
                 </div>

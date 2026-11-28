@@ -71,10 +71,10 @@ export function localCopilotReply(message: string): string {
 
   if (/(hello|hi\b|hey|how far|good (morning|afternoon|evening))/.test(m))
     return pidgin
-      ? "How far! I be Naija Hub Co-pilot. Ask me about light, fuel, prices, tax, USSD codes or scam check."
-      : "Hello! I'm the Naija Hub Co-pilot. Ask me about light, fuel, prices, naira rates, tax/VAT, USSD codes or spotting scams.";
+      ? "How far! I be Naija Hub Co-pilot. Ask me about prices, naira rate, tax, USSD codes or scam check."
+      : "Hello! I'm the Naija Hub Co-pilot. Ask me about prices, naira rates, tax/VAT, USSD codes or spotting scams.";
 
   return pidgin
-    ? "I fit help with light, fuel, prices, naira rate, tax/VAT, USSD codes and scam check. Try: “vat on 25000” or “wetin be GTBank code”."
-    : "I can help with the 9 utilities: light, fuel, prices, naira rates, tax/VAT, Ajo, reminders, USSD codes and scam checks. Try “VAT on 25000” or “GTBank USSD code”.";
+    ? "I fit help with prices, naira rate, tax/VAT, USSD codes and scam check. Try: “vat on 25000” or “wetin be GTBank code”."
+    : "I can help with the 7 utilities: prices, naira rates, tax/VAT, Ajo, reminders, USSD codes and scam checks. Try “VAT on 25000” or “GTBank USSD code”.";
 }

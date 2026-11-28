@@ -3,7 +3,7 @@
  * People are fictional. Every naira figure is an ILLUSTRATIVE EXAMPLE worked out in the card so you can
  * check the arithmetic; it is not a quote of today's market price. Swap in your own numbers in the tool.
  */
-export type Group = "Power & fuel" | "Market & rates" | "Savings & bills" | "Safe & verified" | "Life & health" | "Travel & home";
+export type Group = "Market & rates" | "Savings & bills" | "Safe & verified" | "Life & health" | "Travel & home";
 
 export interface RealLife {
   id: string;
@@ -22,14 +22,6 @@ const U = (k: string) => `/?u=${k}`;
 
 export const REAL_LIFE: RealLife[] = [
   // ---- the nine live utilities
-  { id: "light", name: "Power tracker", group: "Power & fuel", href: U("light"), who: "Ada, tailor in Ikeja",
-    story: "Ada logs the hours NEPA was on each day, so she knows when to book rush orders and when to run her generator.",
-    maths: "A 4-hour outage on a generator that burns 1.5 litres an hour uses 4 × 1.5 = 6 litres. At ₦1,325 a litre (NNPC Abuja pump price reported 19 Nov 2026):", result: "6 × 1,325 = ₦7,950 for one outage you can now plan around.",
-    src: { label: "NNPC and Dangote prices, Legit.ng, 19 Nov 2026", href: "https://www.legit.ng/business-economy/energy/1742312-again-dangote-slashes-petrol-price-nnpc-other-filling-stations-reduce-rates/" } },
-  { id: "fuel", name: "Fuel & energy cost", group: "Power & fuel", href: U("fuel"), who: "Musa, bolt driver in Kano",
-    story: "Musa compares what a litre really costs him across stations and across generator versus NEPA at home.",
-    maths: "At ₦1,325 a litre, 40 litres is ₦53,000. If another station is ₦50 a litre cheaper: 50 × 40 × 4 weeks =", result: "₦8,000 a month back in his pocket. Pump prices differ by city and station; Dangote's ex-depot price was ₦1,105 on 19 Nov 2026.",
-    src: { label: "NNPC and Dangote prices, Legit.ng, 19 Nov 2026", href: "https://www.legit.ng/business-economy/energy/1742312-again-dangote-slashes-petrol-price-nnpc-other-filling-stations-reduce-rates/" } },
   { id: "price", name: "Market price watch", group: "Market & rates", href: U("price"), who: "Mama Chidi, Onitsha",
     story: "Before she stocks up, Mama Chidi checks the price trend for rice, sugar and gas and buys when the price dips.",
     maths: "A 50 kg bag of rice in Lagos: Nigerian-made ₦51,285.71 versus imported long-grain ₦53,375 (late Oct 2026). The gap is about ₦2,089 a bag. For 12 bags:", result: "about ₦25,000 saved by comparing before she buys.",
@@ -88,4 +80,4 @@ export const REAL_LIFE: RealLife[] = [
     maths: "If living closer cuts his daily transport from an example ₦3,000 to ₦1,000, over 22 workdays: 2,000 × 22 =", result: "₦44,000 a month saved on transport." },
 ];
 
-export const GROUPS: Group[] = ["Power & fuel", "Market & rates", "Savings & bills", "Safe & verified", "Life & health", "Travel & home"];
+export const GROUPS: Group[] = ["Market & rates", "Savings & bills", "Safe & verified", "Life & health", "Travel & home"];

@@ -157,7 +157,7 @@ export function CalcTestModal({
                 INSTALL ON IPHONE (SAFARI iOS):
               </strong>
               Tap the <strong>Share</strong> icon (square with arrow ↑) →{" "}
-              <strong>&ldquo;Add to Home Screen&rdquo;</strong>. All 9 tools stay saved on your iPhone.
+              <strong>&ldquo;Add to Home Screen&rdquo;</strong>. All 7 tools stay saved on your iPhone.
             </div>
           </div>
 

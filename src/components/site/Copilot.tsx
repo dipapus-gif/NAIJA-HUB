@@ -11,7 +11,7 @@ interface Msg {
 const SUGGESTIONS = ["VAT on 25000", "GTBank USSD code", "How do I spot a scam?", "Generator vs NEPA cost"];
 const GREETING: Msg = {
   role: "assistant",
-  content: "Hi! I'm your Naija Hub Co-pilot. Ask about light, fuel, prices, tax, USSD codes or scams. Abeg, no share OTP or PIN here.",
+  content: "Hi! I'm your Naija Hub Co-pilot. Ask about prices, naira rates, tax, USSD codes or scams. Abeg, no share OTP or PIN here.",
 };
 
 export function Copilot() {

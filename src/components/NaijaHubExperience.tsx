@@ -120,7 +120,7 @@ export function NaijaHubExperience() {
   const [networkMode, setNetworkMode] = useState<
     "ONLINE" | "WEAK_3G" | "OFFLINE"
   >("ONLINE");
-  const [activeUtility, setActiveUtility] = useState<UtilityKey>("light");
+  const [activeUtility, setActiveUtility] = useState<UtilityKey>("price");
   const [deviceState, setDeviceState] =
     useState<NaijaHubDeviceState>(DEFAULT_DEVICE_STATE);
   const [storageBytes, setStorageBytes] = useState<number>(2800);
@@ -397,7 +397,7 @@ export function NaijaHubExperience() {
               {pick(lang, "Health & Emergency", "Hospital & Emergency", "Ìlera àti pàjáwìrì", "Lafiya da gaggawa", "Ahụike na ihe mberede")}
             </Link>
             <a href="#utilities" className="hover:text-amber-300 transition">
-              {pick(lang, "9 Offline Utilities", "All 9 Tools", "Irinṣẹ́ mẹ́sàn-án", "Kayan aiki 9", "Ngwa itoolu")}
+              {pick(lang, "7 Offline Utilities", "All 7 Tools", "Irinṣẹ́ méje", "Kayan aiki 7", "Ngwa asaa")}
             </a>
             <button
               type="button"
@@ -633,13 +633,6 @@ export function NaijaHubExperience() {
                           : "NO LIGHT (OFF)"}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleJumpToUtility("light")}
-                      className="px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 font-mono text-xs font-bold hover:bg-amber-300 cursor-pointer"
-                    >
-                      Log
-                    </button>
                   </div>
 
                   {/* Live Snapshot Grid */}

@@ -310,7 +310,7 @@ export function StoryChapters({
               <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-400 text-stone-950">
                 [06:00, 11/21/2026] LIET
               </span>
-              <span className="text-xs font-mono text-emerald-300">SHIPPED IN CODE • 9 TOOLS</span>
+              <span className="text-xs font-mono text-emerald-300">SHIPPED IN CODE • 7 TOOLS</span>
             </div>
             <p className="text-stone-100 font-medium mb-3">
               &ldquo;Naija Hub is built as an installable web app that works offline and runs on both Android and iPhone. I wrote the code and ran its calculation tests and a syntax check, but I haven&apos;t opened it in a browser or on a phone yet.&rdquo;
@@ -603,22 +603,6 @@ export function StoryChapters({
                   ))}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
-                  <span className="text-stone-500">
-                    {lang !== "pcm"
-                      ? "Driving your own car instead?"
-                      : "You wan drive your own motor?"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onJumpToUtility("fuel")}
-                    className="font-semibold text-emerald-800 hover:text-emerald-950 underline underline-offset-4"
-                  >
-                    {lang !== "pcm"
-                      ? "Calculate Trip Fuel Cost →"
-                      : "Check Motor Trip Fuel →"}
-                  </button>
-                </div>
               </div>
             </div>
           </motion.article>
@@ -1226,20 +1210,6 @@ export function StoryChapters({
                   ))}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-emerald-800/70 flex items-center justify-between text-xs">
-                  <span className="text-emerald-300/80">
-                    {lang !== "pcm"
-                      ? "Track your own flat's daily supply hours & meter tokens:"
-                      : "Log your own house NEPA hour & prepaid token:"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onJumpToUtility("light")}
-                    className="font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-4"
-                  >
-                    {lang !== "pcm" ? "Open Light Tracker →" : "Open Light Tracker →"}
-                  </button>
-                </div>
               </div>
             </div>
 
