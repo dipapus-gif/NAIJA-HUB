@@ -9,7 +9,7 @@ export default function TermsPage() {
       <p>These Terms govern your use of Naija Hub (the “Service”), including the website, installable web app and desktop app. By creating an account or using the Service you agree to them. If you do not agree, please do not use the Service.</p>
 
       <h2>1. What Naija Hub is</h2>
-      <p>Naija Hub is an offline-first set of everyday utilities for Nigeria: light and token tracking, fuel and price watch, naira reference rates, tax and VAT calculators, bill splitting, Ajo/Esusu tracking, reminders, USSD and emergency codes, and scam checks. It also includes an AI co-pilot that answers questions about these tools.</p>
+      <p>Naija Hub is an offline-first set of everyday utilities for Nigeria: light and token tracking, fuel and price watch, naira reference rates, tax and VAT calculators, Ajo/Esusu tracking, reminders, USSD and emergency codes, and scam checks. It also includes an AI co-pilot that answers questions about these tools.</p>
 
       <h2>2. Your account</h2>
       <ul>

@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://naija-hub.vercel.app"),
   title: "Naija Hub — Offline-First Utilities Super-App (EN & Pidgin)",
   description:
-    "Built offline-first for everyday Nigerian basics: Light Tracker, Fuel & Energy, Price Watch, Naira Rates, Tax & VAT, Split the Bill, Ajo/Esusu, Bill Reminders, USSD/Emergency & Scam Check.",
+    "Built offline-first for everyday Nigerian basics: Light Tracker, Fuel & Energy, Price Watch, Naira Rates, Tax & VAT, Ajo/Esusu, Bill Reminders, USSD/Emergency & Scam Check.",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: "/images/naija-hub-icon.png",

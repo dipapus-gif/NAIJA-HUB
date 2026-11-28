@@ -1,5 +1,7 @@
 "use client";
 
+import { UTILITY_KEYS } from "@/lib/siteMap";
+
 import { LazyVideo } from "./site/LazyVideo";
 
 import React, { useCallback, useEffect, useState } from "react";
@@ -308,7 +310,7 @@ export function NaijaHubExperience() {
 
   useEffect(() => {
     const u = new URLSearchParams(window.location.search).get("u");
-    if (!u) return;
+    if (!u || !(UTILITY_KEYS as readonly string[]).includes(u)) return;
     setActiveUtility(u as UtilityKey);
     let tries = 0;
     const id = window.setInterval(() => {
@@ -395,7 +397,7 @@ export function NaijaHubExperience() {
               {pick(lang, "Health & Emergency", "Hospital & Emergency", "Ìlera àti pàjáwìrì", "Lafiya da gaggawa", "Ahụike na ihe mberede")}
             </Link>
             <a href="#utilities" className="hover:text-amber-300 transition">
-              {pick(lang, "10 Offline Utilities", "All 10 Tools", "Irinṣẹ́ mẹ́wàá", "Kayan aiki 10", "Ngwa iri")}
+              {pick(lang, "9 Offline Utilities", "All 9 Tools", "Irinṣẹ́ mẹ́sàn-án", "Kayan aiki 9", "Ngwa itoolu")}
             </a>
             <button
               type="button"
@@ -480,8 +482,8 @@ export function NaijaHubExperience() {
       <section className="border-b border-emerald-900/70 bg-[#082018]">
         <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row md:items-center gap-4">
           <div className="flex-1">
-            <h2 className="font-display font-bold text-xl text-white">{pick(lang, "New: the Toolkit, 17 tools for everyday life and tech work", "New: Toolkit, 17 tools for hustle and tech work", "Tuntun: Àpótí irinṣẹ́, irinṣẹ́ 17", "Sabo: Akwatin kayan aiki, kayan aiki 17", "Ọhụrụ: Igbe ngwa, ngwa 17")}</h2>
-            <p className="text-sm text-emerald-100/80 mt-1">Data budget, debts, shop ledger, school fees, units, health basics, documents, holidays, invoices, power planner, developer tools and more.</p>
+            <h2 className="font-display font-bold text-xl text-white">{pick(lang, "New: the Toolkit, 15 tools for everyday life and work", "New: Toolkit, 15 tools for hustle and work", "Tuntun: Àpótí irinṣẹ́, irinṣẹ́ 15", "Sabo: Akwatin kayan aiki, kayan aiki 15", "Ọhụrụ: Igbe ngwa, ngwa 15")}</h2>
+            <p className="text-sm text-emerald-100/80 mt-1">Data budget, debts, shop ledger, school fees, units, health basics, documents, holidays, invoices, power planner and more.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/tools" className="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold">Open Toolkit</Link>

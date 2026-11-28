@@ -66,7 +66,7 @@ const CHAPTERS: Chapter[] = [
     poster: "/images/story-up-nepa.jpg",
     utility: "tax",
     scene: "16:00 · PAYDAY MATHS",
-    en: { title: "Naira, tax and bills", body: "Convert at the street or official rate, work out PAYE and VAT, split the bill and never miss a due date." },
+    en: { title: "Naira, tax and bills", body: "Convert at the street or official rate, work out PAYE and VAT and never miss a due date." },
     pcm: { title: "Naira, tax and bill", body: "Change dollar at street or bank rate, calculate PAYE and VAT, share bill and remember due date." },
     yo: { title: "Náírà, owó-orí àti owó-ìsanwó", body: "Yí owó padà ní owó ìjọba tàbí ti òpópónà, ṣírò PAYE àti VAT, pín owó, má sì gbàgbé ọjọ́ ìsanwó." },
     ha: { title: "Naira, haraji da kuɗin biya", body: "Canza kuɗi a farashin gwamnati ko na kasuwa, lissafa PAYE da VAT, raba kuɗi, kada ka manta ranar biya." },

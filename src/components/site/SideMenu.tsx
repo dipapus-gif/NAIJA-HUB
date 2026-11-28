@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Activity, HeartPulse, Menu, Search, Users, Wrench, X } from "lucide-react";
+import { Activity, HeartPulse, Menu, Search, Users, X } from "lucide-react";
 import { COPY, pick } from "@/lib/i18n";
-import { TOOL_LIST, UTILITY_KEYS } from "@/lib/siteMap";
+import { GROUPS6, TOOL_LIST } from "@/lib/siteMap";
 import { useLang } from "@/lib/useLang";
 
 interface Props { onJumpUtility?: (key: string) => void }
@@ -68,8 +68,12 @@ export function SideMenu({ onJumpUtility }: Props) {
   }, [open]);
 
   const match = (s: string) => !q.trim() || s.toLowerCase().includes(q.trim().toLowerCase());
-  const utilities = useMemo(() => UTILITY_KEYS.map((k) => ({ k, name: t[k].name })).filter((u) => match(u.name)), [t, q]); // eslint-disable-line react-hooks/exhaustive-deps
-  const tools = TOOL_LIST.filter((x) => match(x.name));
+  const nameOf = (k: string, id: string) =>
+    k === "u" ? t[id as keyof typeof t].name : k === "t" ? TOOL_LIST.find((x) => x.id === id)?.name ?? id : "NAFDAC checker";
+  const groups = useMemo(
+    () => GROUPS6.map((g) => ({ ...g, items: g.items.map((i) => ({ ...i, name: nameOf(i.k, i.id) })).filter((i) => match(i.name) || match(g.name)) })).filter((g) => g.items.length > 0),
+    [t, q], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const L = (en: string, pcm: string, yo: string, ha: string, ig: string) => pick(lang, en, pcm, yo, ha, ig);
 
   const item = "block px-3 py-2 rounded-lg text-sm text-emerald-50 hover:bg-emerald-800/60 hover:text-amber-300";
@@ -119,22 +123,22 @@ export function SideMenu({ onJumpUtility }: Props) {
                 </>
               )}
 
-              {utilities.length > 0 && <div className={head}>{L("10 UTILITIES", "10 TOOLS", "IRINṢẸ́ MẸ́WÀÁ", "KAYAN AIKI 10", "NGWA IRI")}</div>}
-              {utilities.map((u) =>
-                onJumpUtility ? (
-                  <button key={u.k} type="button" onClick={() => { onJumpUtility(u.k); go(); }} className={`${item} w-full text-left cursor-pointer`}>{u.name}</button>
-                ) : (
-                  <a key={u.k} href={`/?u=${u.k}`} onClick={go} className={item}>{u.name}</a>
-                ),
-              )}
-
-              {tools.length > 0 && <div className={head}><Wrench className="w-3.5 h-3.5" />{L("TOOLKIT (17)", "TOOLKIT (17)", "ÀPÓTÍ IRINṢẸ́ (17)", "AKWATIN KAYAN AIKI (17)", "IGBE NGWA (17)")}</div>}
-              {tools.map((x) => <Link key={x.id} href={`/tools#${x.id}`} onClick={go} className={item}>{x.name}</Link>)}
+              {groups.map((g) => (
+                <div key={g.name}>
+                  <div className={head}>{(lang === "pcm" ? g.pcm : g.name).toUpperCase()}</div>
+                  {g.items.map((i) =>
+                    i.k === "u" && onJumpUtility ? (
+                      <button key={i.id} type="button" onClick={() => { onJumpUtility(i.id); go(); }} className={`${item} w-full text-left cursor-pointer`}>{i.name}</button>
+                    ) : (
+                      <Link key={i.id} href={i.k === "u" ? `/?u=${i.id}` : i.k === "t" ? `/tools#${i.id}` : `/${i.id}`} onClick={go} className={item}>{i.name}</Link>
+                    ),
+                  )}
+                </div>
+              ))}
 
               {!q && (
                 <>
                   <div className={head}><HeartPulse className="w-3.5 h-3.5" />{L("HEALTH & MONEY", "HOSPITAL & MONEY", "ÌLERA ÀTI OWÓ", "LAFIYA DA KUƊI", "AHỤIKE NA EGO")}</div>
-                  <Link href="/nafdac" onClick={go} className={item}>{L("NAFDAC checker", "NAFDAC checker", "Àyẹ̀wò NAFDAC", "Binciken NAFDAC", "Nlele NAFDAC")}</Link>
                   <Link href="/real-life" onClick={go} className={item}>{L("Real life: every tool in use", "Real life: every tool for use", "Ayé gidi: gbogbo irinṣẹ́", "Rayuwa ta gaske: kowane kayan aiki", "Ndụ n'eziokwu: ngwa niile")}</Link>
                   <Link href="/health" onClick={go} className={item}>{L("Health & Emergency", "Hospital & Emergency", "Ìlera àti pàjáwìrì", "Lafiya da gaggawa", "Ahụike na ihe mberede")}</Link>
                   <a href="tel:112" className={`${item} text-rose-300`}>{L("Call 112 (emergency)", "Call 112 (emergency)", "Pe 112 (pàjáwìrì)", "Kira 112 (gaggawa)", "Kpọọ 112 (mberede)")}</a>
@@ -154,7 +158,7 @@ export function SideMenu({ onJumpUtility }: Props) {
                   <Link href="/data-inventory" onClick={go} className={item}>Data Inventory</Link>
                 </>
               )}
-              {q && utilities.length === 0 && tools.length === 0 && <p className="px-3 py-4 text-sm text-emerald-200/70">No match.</p>}
+              {q && groups.length === 0 && <p className="px-3 py-4 text-sm text-emerald-200/70">No match.</p>}
             </nav>
           </aside>
         </div>

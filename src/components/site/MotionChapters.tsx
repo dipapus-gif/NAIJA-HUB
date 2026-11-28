@@ -8,7 +8,7 @@ const CHAPTERS = [
   { n: "1.", title: "A taste of\nlight", body: "Know when NEPA is up, what each token really costs per kWh, and whether your generator is eating your money.", cta: "Open Light Tracker", href: "#utilities", Icon: Plug, chips: ["Band A–E", "Token ₦/kWh", "Live reports"], hue: "#fbbf24" },
   { n: "2.", title: "Made for the\nmarket run", body: "Crowd-sourced fuel and staples prices, trip fuel maths and naira rates — street or official — in one pocket.", cta: "Check prices", href: "#utilities", Icon: Fuel, chips: ["Petrol ₦", "Garri paint", "USD rate"], hue: "#f97316" },
   { n: "3.", title: "Verified.\nNo wahala.", body: "Scan a NAFDAC number, score a suspicious message and keep USSD and emergency codes ready without data.", cta: "Run a scam check", href: "#utilities", Icon: ShieldCheck, chips: ["NAFDAC", "*737#", "112"], hue: "#34d399" },
-  { n: "4.", title: "Ajo, bills &\nsplit-the-bill", body: "Track your thrift rounds, never miss a due date and split the buka bill fairly — all stored on your phone.", cta: "Start tracking", href: "#utilities", Icon: Users, chips: ["Ajo rounds", "Reminders", "Fair split"], hue: "#a78bfa" },
+  { n: "4.", title: "Ajo &\nbill reminders", body: "Track your thrift rounds, never miss a due date and keep every saved number close — all stored on your phone.", cta: "Start tracking", href: "#utilities", Icon: Users, chips: ["Ajo rounds", "Reminders", "Saved numbers"], hue: "#a78bfa" },
 ];
 
 export function MotionChapters() {

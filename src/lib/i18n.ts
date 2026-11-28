@@ -277,8 +277,8 @@ export const COPY = {
     badgeTime: "05:59 → 06:00 • LAGOS / ABUJA / PH / KANO",
     heroTitle: "One light app for everyday Naija life.",
     heroSubtitle:
-      "Most Nigerians juggle five or six heavy apps on shaky 3G data just to buy meter tokens, track NEPA, check pump prices, calculate take-home pay, or run monthly Ajo. Naija Hub puts ten offline-first utilities in your pocket — all data stays on your phone.",
-    ctaOpenApp: "Open the 10 Utilities",
+      "Most Nigerians juggle five or six heavy apps on shaky 3G data just to buy meter tokens, track NEPA, check pump prices, calculate take-home pay, or run monthly Ajo. Naija Hub puts nine offline-first utilities in your pocket — all data stays on your phone.",
+    ctaOpenApp: "Open the 9 Utilities",
     ctaWatchStory: "Scroll the Visual Story",
     ctaRunTests: "Run LIET's Calc Tests",
     langLabel: "English",

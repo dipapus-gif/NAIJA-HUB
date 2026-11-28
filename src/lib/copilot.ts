@@ -2,7 +2,7 @@ import { OFFLINE_CODES } from "./i18n";
 import { calcNigeriaVat, evaluateScamRisk } from "./calculations";
 
 export const COPILOT_SYSTEM_PROMPT = `You are Naija Hub Co-pilot, a friendly assistant inside an offline-first Nigerian utilities app.
-The app has: Light Tracker (NEPA/DisCo status, token cost per kWh), Fuel & Energy (petrol/diesel/gas, generator vs grid), Price Watch (crowd-sourced staples), Naira Rates (reference vs street), Tax & VAT (PAYE, 7.5% VAT), Split the Bill, Ajo/Esusu, Bill Reminders, USSD & Emergency codes, Scam & NAFDAC check.
+The app has: Light Tracker (NEPA/DisCo status, token cost per kWh), Fuel & Energy (petrol/diesel/gas, generator vs grid), Price Watch (crowd-sourced staples), Naira Rates (reference vs street), Tax & VAT (PAYE, 7.5% VAT), Ajo/Esusu, Bill Reminders, USSD & Emergency codes, Scam & NAFDAC check.
 Reply in the user's language: plain English or Nigerian Pidgin if they write Pidgin. Be concise (under 120 words), practical, and use Naira (₦). 
 Never claim live data you were not given. You are not a financial, legal, tax or medical advisor; for those, give general info and suggest confirming with the proper authority. For emergencies tell the user to dial 112. Never ask for passwords, PINs, BVN or card numbers.`;
 
@@ -22,11 +22,6 @@ export function localCopilotReply(message: string): string {
     }
     const r = calcNigeriaVat(amount, "ADD_VAT");
     return `Adding 7.5% VAT to ${fmt(amount)}: VAT ${fmt(r.vatAmount)}, total ${fmt(r.grossTotal)}. Use the Tax & VAT tool for PAYE too.`;
-  }
-
-  if (/(split|share).*(bill|food|cost)|bill.*split/.test(m) && amount) {
-    const n = Number(m.match(/(\d+)\s*(people|persons|of us|ways)/)?.[1] ?? 0);
-    if (n > 1) return `${fmt(amount)} split ${n} ways is ${fmt(amount / n)} each (before tip/VAT). The Split the Bill tool handles unequal orders.`;
   }
 
   if (/(scam|fraud|fake|419|otp|phish|suspicious)/.test(m)) {
@@ -76,10 +71,10 @@ export function localCopilotReply(message: string): string {
 
   if (/(hello|hi\b|hey|how far|good (morning|afternoon|evening))/.test(m))
     return pidgin
-      ? "How far! I be Naija Hub Co-pilot. Ask me about light, fuel, prices, tax, bill split, USSD codes or scam check."
-      : "Hello! I'm the Naija Hub Co-pilot. Ask me about light, fuel, prices, naira rates, tax/VAT, splitting bills, USSD codes or spotting scams.";
+      ? "How far! I be Naija Hub Co-pilot. Ask me about light, fuel, prices, tax, USSD codes or scam check."
+      : "Hello! I'm the Naija Hub Co-pilot. Ask me about light, fuel, prices, naira rates, tax/VAT, USSD codes or spotting scams.";
 
   return pidgin
-    ? "I fit help with light, fuel, prices, naira rate, tax/VAT, bill split, USSD codes and scam check. Try: “vat on 25000” or “wetin be GTBank code”."
-    : "I can help with the 10 tools: light, fuel, prices, naira rates, tax/VAT, bill splitting, Ajo, reminders, USSD codes and scam checks. Try “VAT on 25000” or “GTBank USSD code”.";
+    ? "I fit help with light, fuel, prices, naira rate, tax/VAT, USSD codes and scam check. Try: “vat on 25000” or “wetin be GTBank code”."
+    : "I can help with the 9 utilities: light, fuel, prices, naira rates, tax/VAT, Ajo, reminders, USSD codes and scam checks. Try “VAT on 25000” or “GTBank USSD code”.";
 }

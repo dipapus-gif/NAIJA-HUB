@@ -204,12 +204,6 @@ export function UtilitiesWorkbench({
       sub: t.utilities.tax.short,
     },
     {
-      key: "split",
-      icon: Receipt,
-      label: t.utilities.split.name,
-      sub: t.utilities.split.short,
-    },
-    {
       key: "ajo",
       icon: Users,
       label: t.utilities.ajo.name,
