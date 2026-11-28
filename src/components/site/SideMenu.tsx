@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Activity, HeartPulse, Menu, Search, Users, X } from "lucide-react";
 import { COPY, pick } from "@/lib/i18n";
+import { tx } from "@/lib/tr";
 import { GROUPS6, PAGE_NAMES, TOOL_LIST } from "@/lib/siteMap";
 import { useLang } from "@/lib/useLang";
 
@@ -63,7 +64,7 @@ export function SideMenu({ onJumpUtility }: Props) {
 
   const match = (s: string) => !q.trim() || s.toLowerCase().includes(q.trim().toLowerCase());
   const nameOf = (k: string, id: string) =>
-    k === "u" ? t[id as keyof typeof t].name : k === "t" ? TOOL_LIST.find((x) => x.id === id)?.name ?? id : PAGE_NAMES[id] ?? id;
+    k === "u" ? t[id as keyof typeof t].name : tx(lang, k === "t" ? TOOL_LIST.find((x) => x.id === id)?.name ?? id : PAGE_NAMES[id] ?? id);
   const groups = useMemo(
     () => GROUPS6.map((g) => ({ ...g, items: g.items.map((i) => ({ ...i, name: nameOf(i.k, i.id) })).filter((i) => match(i.name) || match(g.name)) })).filter((g) => g.items.length > 0),
     [t, q], // eslint-disable-line react-hooks/exhaustive-deps
@@ -119,7 +120,7 @@ export function SideMenu({ onJumpUtility }: Props) {
 
               {groups.map((g) => (
                 <div key={g.name}>
-                  <div className={head}>{(lang === "pcm" ? g.pcm : g.name).toUpperCase()}</div>
+                  <div className={head}>{tx(lang, g.name).toUpperCase()}</div>
                   {g.items.map((i) =>
                     i.k === "u" && onJumpUtility ? (
                       <button key={i.id} type="button" onClick={() => { onJumpUtility(i.id); go(); }} className={`${item} w-full text-left cursor-pointer`}>{i.name}</button>
@@ -133,7 +134,7 @@ export function SideMenu({ onJumpUtility }: Props) {
               {!q && (
                 <>
                   <div className={head}><HeartPulse className="w-3.5 h-3.5" />{L("HEALTH & MONEY", "HOSPITAL & MONEY", "ÌLERA ÀTI OWÓ", "LAFIYA DA KUƊI", "AHỤIKE NA EGO")}</div>
-                  <Link href="/real-life" onClick={go} className={item}>{L("Real life: every tool in use", "Real life: every tool for use", "Ayé gidi: gbogbo irinṣẹ́", "Rayuwa ta gaske: kowane kayan aiki", "Ndụ n'eziokwu: ngwa niile")}</Link>
+                  <Link href="/real-life" onClick={go} className={item}>{tx(lang, "Real life")}</Link>
                   <Link href="/health" onClick={go} className={item}>{L("Health & Emergency", "Hospital & Emergency", "Ìlera àti pàjáwìrì", "Lafiya da gaggawa", "Ahụike na ihe mberede")}</Link>
                   <a href="tel:112" className={`${item} text-rose-300`}>{L("Call 112 (emergency)", "Call 112 (emergency)", "Pe 112 (pàjáwìrì)", "Kira 112 (gaggawa)", "Kpọọ 112 (mberede)")}</a>
                   <Link href="/ajo" onClick={go} className={item}><Users className="inline w-4 h-4 mr-1.5 -mt-0.5" />{L("Ajo circles (central pool)", "Ajo circles (one pool)", "Àjọ (àpò àárín)", "Ajo (asusun tsakiya)", "Ajo (ọdọ ego etiti)")}</Link>
