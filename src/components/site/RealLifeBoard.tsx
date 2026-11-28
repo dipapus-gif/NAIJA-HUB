@@ -7,6 +7,7 @@ import { GROUPS, REAL_LIFE, type Group } from "@/lib/realLife";
 import { CARD_TR } from "@/lib/realLife.tr";
 import { tx } from "@/lib/tr";
 import { useLang } from "@/lib/useLang";
+import { LivePrices } from "@/components/site/LivePrices";
 
 export function RealLifeBoard() {
   const [lang] = useLang();
