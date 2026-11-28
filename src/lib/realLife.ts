@@ -81,7 +81,7 @@ export const REAL_LIFE: RealLife[] = [
     maths: "One careless tap can cost far more than a minute spent checking.", result: "Check first, tap second." },
   { id: "flights", name: "Local flights", group: "Travel & home", href: "/flights", who: "Ngozi, flying home for Christmas",
     story: "Ngozi picks her airports and dates, compares the same route on a flight search and on the airline's own site, then books direct.",
-    maths: "Return fares on Lagos to Abuja typically run $160 to $192, and the lowest found recently was $144 (Momondo, 24 Nov 2026). Saving $48 at ₦1,387.89 a dollar: 48 × 1,387.89 =", result: "about ₦66,600 on one return ticket. Fares change daily, so confirm on the booking site.",
+    maths: "Return fares on Lagos to Abuja typically run about ₦222,100 to ₦266,500, and the lowest found recently was about ₦199,900 (Momondo, 24 Nov 2026, converted at ₦1,387.89 a dollar). Booking the lowest instead of the top of the range: 266,500 − 199,900 =", result: "about ₦66,600 on one return ticket. Fares change daily, so confirm on the booking site.",
     src: { label: "Lagos to Abuja fares, Momondo, 24 Nov 2026", href: "https://www.momondo.com/flights/lagos/abuja" } },
   { id: "apartments", name: "Apartment finder", group: "Travel & home", href: "/apartments", who: "Tunde, moving to Abuja for work",
     story: "Tunde opens the map where he will work and sees apartments, agents and short-lets nearby, then lines up inspections on one day.",
