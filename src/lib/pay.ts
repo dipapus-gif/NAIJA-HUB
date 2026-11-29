@@ -46,6 +46,12 @@ export async function ensurePayTables() {
       paid_at TIMESTAMPTZ
     );
   `);
+  await db.execute(sql`ALTER TABLE pay_orders ADD COLUMN IF NOT EXISTS service TEXT`);
+  await db.execute(sql`ALTER TABLE pay_orders ADD COLUMN IF NOT EXISTS fulfil_status TEXT NOT NULL DEFAULT 'none'`);
+  await db.execute(sql`ALTER TABLE pay_orders ADD COLUMN IF NOT EXISTS request_id TEXT`);
+  await db.execute(sql`ALTER TABLE pay_orders ADD COLUMN IF NOT EXISTS target TEXT`);
+  await db.execute(sql`ALTER TABLE pay_orders ADD COLUMN IF NOT EXISTS variation TEXT`);
+  await db.execute(sql`ALTER TABLE pay_orders ADD COLUMN IF NOT EXISTS token TEXT`);
   ready = true;
 }
 

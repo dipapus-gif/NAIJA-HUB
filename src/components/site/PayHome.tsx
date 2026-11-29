@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { PayBills } from "@/components/site/PayBills";
 
-export function PayHome() {
+export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent: number; minNaira: number; maxNaira: number; billsEnabled: boolean }) {
   const [code, setCode] = useState("");
   const clean = code.trim().split("/").pop() ?? "";
   const ok = /^[a-f0-9]{8}$/.test(clean);
@@ -19,10 +20,8 @@ export function PayHome() {
           {ok ? <Link href={`/pay/b/${clean}`} className="rounded-lg bg-amber-400 text-stone-950 font-bold text-sm px-4 py-2">Go</Link> : <span className="rounded-lg bg-amber-400/40 text-stone-950 font-bold text-sm px-4 py-2">Go</span>}
         </div>
       </div>
-      <div className="mt-4 rounded-2xl border border-emerald-900/40 p-4 text-sm opacity-80">
-        <p className="font-bold opacity-100">Coming next</p>
-        <p className="mt-1">Airtime, data and electricity need a bills partner, and Ajo contributions need legal review before we hold group money. They are not switched on yet.</p>
-      </div>
+      <PayBills percent={percent} minNaira={minNaira} maxNaira={maxNaira} enabled={billsEnabled} />
+      <p className="mt-4 text-xs opacity-60">Ajo contributions are not switched on: they need legal review before Naija Hub can hold group money.</p>
     </div>
   );
 }

@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Privacy Policy — Naija Hub" };
 
 export default function PrivacyPage() {
   return (
-    <LegalDoc title="Privacy Policy" updated="22 November 2026">
+    <LegalDoc title="Privacy Policy" updated="29 November 2026">
       <p>This policy explains what personal data Naija Hub collects, why, and the choices you have. It is written with the Nigeria Data Protection Act 2023 (NDPA) in mind. For a line-by-line list of every kind of data we handle, where it is stored and how long it is kept, see our <a href="/data-inventory">Data Inventory</a>.</p>
 
       <h2>1. Data we collect</h2>
@@ -19,6 +19,8 @@ export default function PrivacyPage() {
         <li><strong>Preferences:</strong> your theme, language and state, stored on your device.</li>
         <li><strong>Toolkit records:</strong> data you enter in the Toolkit (debts, shop sales, savings, invoices, health notes, job applications and so on) is stored in your browser only and is not sent to us.</li>
       </ul>
+
+      <p><b>Payments.</b> When you pay, we store your email, the amount, our fee, the service (and the phone or meter number for airtime, data or electricity), a payment reference and its status, and any electricity token. Your payment details are entered on Paystack and never reach us. Paystack and VTpass receive what they need to take the payment and deliver the service. We keep payment records for as long as the law requires for accounting.</p>
 
       <h2>2. Data that stays on your device</h2>
       <p>Bills, local Ajo/Esusu notes, saved beneficiaries, blocklists, personal prices, light history and all Toolkit records are stored in your device’s local storage. We do not receive them, and clearing your browser data deletes them.</p>

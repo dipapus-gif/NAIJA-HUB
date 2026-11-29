@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Terms of Service — Naija Hub" };
 
 export default function TermsPage() {
   return (
-    <LegalDoc title="Terms of Service" updated="21 November 2026">
+    <LegalDoc title="Terms of Service" updated="29 November 2026">
       <p>These Terms govern your use of Naija Hub (the “Service”), including the website, installable web app and desktop app. By creating an account or using the Service you agree to them. If you do not agree, please do not use the Service.</p>
 
       <h2>1. What Naija Hub is</h2>
@@ -39,6 +39,10 @@ export default function TermsPage() {
 
       <h2>7. Your data on your device</h2>
       <p>Most personal data you enter into the tools (such as bills, Ajo groups and beneficiaries) is stored in your own device’s storage and is not uploaded. Clearing your browser or app data will delete it. Back up anything important.</p>
+
+      <h2>7A. Payments and fees</h2>
+      <p>Where payments are switched on, cards, bank transfers and USSD are processed by Paystack, and airtime, data and electricity are delivered through a licensed bills partner (VTpass). Naija Hub adds a service fee, shown in naira with the total before you pay: a percentage of the amount, with a minimum and a maximum. When you pay a business, the business receives the full amount you chose and the fee is added on top. Naija Hub does not see or store your card details.</p>
+      <p>If a payment is taken but the airtime, data or electricity is not delivered, it will be refunded to the original payment method. Delivery can take a few minutes; keep your payment reference. Fees on completed deliveries are not refundable. Disputes about goods or services sold by a business are between you and that business.</p>
 
       <h2>8. Availability and changes</h2>
       <p>We try to keep the Service running but provide it “as is” and “as available”, without warranties of any kind. We may change, suspend or discontinue features at any time. We may update these Terms; if changes are material we will give notice in the Service. Continued use after changes means you accept them.</p>
