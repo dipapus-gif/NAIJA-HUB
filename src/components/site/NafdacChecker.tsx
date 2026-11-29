@@ -7,21 +7,16 @@ import { useLang } from "@/lib/useLang";
 
 // Official NAFDAC verification sites (all run by NAFDAC; confirmed on NAFDAC's own pages on 28 Nov 2026).
 const GREENBOOK = "https://greenbook.nafdac.gov.ng";
-const NAPAMS = "https://registration.nafdac.gov.ng/Home/VerifyProduct";
+const NAPAMS = "https://registration.nafdac.gov.ng/#verify";
 const IRIMS = "https://services.nafdac.gov.ng/public/#/public/app-home";
 const TIS = "https://traceability.nafdac.gov.ng";
 const REPORT = "https://nafdac.medsafety.io/";
 
-// Categories as listed on the official Greenbook, plus non-drug products (food, cosmetics, water),
-// which NAFDAC keeps in a separate "Registered Products (non drug) Database".
-const CATS = [
-  { id: "drugs", name: "Drugs (medicine)", where: "greenbook", tip: "Search by product name, active ingredient or NRN. Check the form (tablet, syrup), strength and company match the pack." },
-  { id: "vax", name: "Vaccines & biologics", where: "greenbook", tip: "Vaccines should come from a clinic or licensed pharmacy that keeps a cold chain, not from street sellers." },
-  { id: "devices", name: "Medical devices", where: "greenbook", tip: "Check the device name, manufacturer and that the status is still active." },
-  { id: "vet", name: "Veterinary", where: "greenbook", tip: "For animal medicine and feed additives. Compare the applicant name on the pack with the listing." },
-  { id: "herbal", name: "Herbals & nutraceuticals", where: "greenbook", tip: "Many herbal packs carry a number. Confirm it exists and matches this exact product name." },
-  { id: "disinf", name: "Disinfectants", where: "greenbook", tip: "Check the product name and company against the listing." },
-  { id: "food", name: "Food, drinks, cosmetics & water", where: "napams", tip: "NAPAMS has separate checks for general products, water, veterinary and food. Choose the one that matches your pack." },
+// Two simple choices. Medicines, vaccines, devices, herbals, vet and disinfectants are in the Greenbook;
+// food, drinks, cosmetics and water are checked on NAPAMS. (The old /Home/VerifyProduct link returns 405, so NAPAMS is opened at its #verify form.)
+const KINDS = [
+  { id: "med", name: "Medicine, vaccine, herbal, device", site: GREENBOOK, tip: "Greenbook covers drugs, vaccines, medical devices, veterinary, herbals and disinfectants. Check the name, strength and company match the pack." },
+  { id: "food", name: "Food, drink, cosmetic, water", site: NAPAMS, tip: "NAPAMS checks food, drinks, water and general products. Check the product name and company match the pack." },
 ] as const;
 
 // Loose format check only: NAFDAC numbers are letters/digits, a dash, then digits (for example A4-1234 or 04-1234).
@@ -36,58 +31,58 @@ function formatNote(v: string): { ok: boolean; msg: string } | null {
 export function NafdacChecker() {
   const [lang] = useLang();
   const T = (k: string) => tx(lang, k);
-  const [cat, setCat] = useState<(typeof CATS)[number]["id"]>("drugs");
+  const [kind, setKind] = useState<(typeof KINDS)[number]["id"]>("med");
   const [nrn, setNrn] = useState("");
-  const c = CATS.find((x) => x.id === cat)!;
+  const k = KINDS.find((x) => x.id === kind)!;
+  const other = KINDS.find((x) => x.id !== kind)!;
   const note = formatNote(nrn);
-  const url = c.where === "greenbook" ? GREENBOOK : NAPAMS;
-  const chip = (on: boolean) =>
-    `shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition ${on ? "bg-amber-400 text-stone-950 border-amber-400" : "border-emerald-800 text-emerald-100 hover:border-amber-400"}`;
 
-  async function open() {
+  async function go(url: string) {
     try { if (nrn.trim()) await navigator.clipboard.writeText(nrn.trim()); } catch {}
     window.open(url, "_blank", "noopener,noreferrer");
   }
+  const big = (on: boolean) =>
+    `flex-1 rounded-2xl border px-4 py-3 text-sm font-bold text-left cursor-pointer transition ${on ? "bg-amber-400 text-stone-950 border-amber-400" : "border-emerald-800 text-emerald-100 hover:border-amber-400"}`;
 
   return (
     <div className="max-w-2xl">
       <p className="text-[11px] tracking-[0.2em] text-amber-300 font-semibold">{T("NAFDAC CHECKER")}</p>
       <h1 className="font-display font-bold text-3xl sm:text-4xl text-white mt-1">{T("Is this product registered?")}</h1>
-      <p className="text-sm text-emerald-100/80 mt-2">{T("Pick the kind of product, type the NAFDAC number from the pack, then confirm it in NAFDAC\'s own database. Naija Hub does not keep a copy of the list, so you always see NAFDAC\'s current record.")}</p>
 
-      <div className="flex gap-2 overflow-x-auto py-4" role="group" aria-label="Product category">
-        {CATS.map((x) => <button key={x.id} type="button" className={chip(cat === x.id)} onClick={() => setCat(x.id)}>{T(x.name)}</button>)}
+      <p className="text-xs font-bold text-emerald-200 mt-5">1. {T("What is it?")}</p>
+      <div className="mt-2 flex flex-col sm:flex-row gap-2" role="group" aria-label="Product kind">
+        {KINDS.map((x) => <button key={x.id} type="button" className={big(kind === x.id)} onClick={() => setKind(x.id)}>{T(x.name)}</button>)}
       </div>
 
-      <label className="block text-xs font-bold text-emerald-200" htmlFor="nrn">{T("NAFDAC number on the pack")}</label>
+      <label className="block text-xs font-bold text-emerald-200 mt-5" htmlFor="nrn">2. {T("NAFDAC number on the pack")}</label>
       <input id="nrn" value={nrn} onChange={(e) => setNrn(e.target.value)} placeholder="e.g. A4-1234" autoCapitalize="characters" autoComplete="off"
         className="mt-1 w-full rounded-xl bg-[#08201a] border border-emerald-800 px-4 py-3 text-white outline-none focus:border-amber-400" />
-      {note && (
-        <p className={`mt-2 text-sm ${note.ok ? "text-emerald-200" : "text-amber-300"}`}>{T(note.msg)}</p>
-      )}
+      {note && <p className={`mt-2 text-sm ${note.ok ? "text-emerald-200" : "text-amber-300"}`}>{T(note.msg)}</p>}
 
-      <div className="mt-4 rounded-2xl border border-emerald-900/70 bg-[#08201a] p-4">
-        <p className="text-sm text-emerald-100/90">{T(c.tip)}</p>
-        <button type="button" onClick={open} className="mt-3 inline-flex items-center gap-2 rounded-full bg-amber-400 text-stone-950 font-bold text-sm px-5 py-2.5 cursor-pointer">
-          <ShieldCheck className="w-4 h-4" /> {c.where === "greenbook" ? T("Check in the official Greenbook") : T("Check in NAPAMS (NAFDAC)")} <ExternalLink className="w-3.5 h-3.5" />
+      <div className="mt-5 rounded-2xl border border-emerald-900/70 bg-[#08201a] p-4">
+        <p className="text-xs font-bold text-emerald-200">3. {T("Check it on NAFDAC's own site")}</p>
+        <button type="button" onClick={() => go(k.site)} className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-full bg-amber-400 text-stone-950 font-bold text-base px-5 py-3 cursor-pointer">
+          <ShieldCheck className="w-5 h-5" /> {T("Check now")} <ExternalLink className="w-4 h-4" />
         </button>
-        {nrn.trim() && <p className="text-[11px] text-emerald-200/60 mt-2">{T("Your number is copied. Paste it into the search box.")}</p>}
+        <p className="text-[11px] text-emerald-200/70 mt-2">{nrn.trim() ? T("Your number is copied. Paste it into the search box.") : T("Type the number above first. It is copied for you.")}</p>
+        <p className="text-sm text-emerald-100/90 mt-3">{T(k.tip)}</p>
+        <p className="text-xs text-emerald-200/70 mt-3">
+          {T("Site not opening or shows nothing?")}{" "}
+          <button type="button" onClick={() => go(other.site)} className="underline font-bold text-amber-300 cursor-pointer">{T(other.id === "med" ? "Try the Greenbook" : "Try NAPAMS")}</button>
+          {" · "}
+          <button type="button" onClick={() => go(IRIMS)} className="underline font-bold text-amber-300 cursor-pointer">{T("Try iRIMS")}</button>
+        </p>
       </div>
 
-      <h2 className="font-display font-bold text-base text-white mt-6">{T("Other official NAFDAC checks")}</h2>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {[
-          c.where === "greenbook" ? { l: T("Verify in iRIMS"), h: IRIMS } : { l: T("Check in the Greenbook"), h: GREENBOOK },
-          ...(c.where === "greenbook" ? [{ l: T("Check in NAPAMS (NAFDAC)"), h: NAPAMS }] : [{ l: T("Verify in iRIMS"), h: IRIMS }]),
-          { l: T("Scan2Verify app (Android)"), h: TIS },
-          { l: T("Report a fake product"), h: REPORT },
-        ].map((x) => (
-          <a key={x.h} href={x.h} target="_blank" rel="noopener noreferrer" onClick={() => { try { if (nrn.trim()) void navigator.clipboard.writeText(nrn.trim()); } catch {} }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700 text-emerald-100 hover:border-amber-400 text-xs font-bold px-3.5 py-2">{x.l} <ExternalLink className="w-3 h-3" /></a>
-        ))}
-        <a href="tel:07001623322" className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700 text-emerald-100 hover:border-amber-400 text-xs font-bold px-3.5 py-2">{T("Call NAFDAC: 0700-1-623322")}</a>
-      </div>
-      <p className="text-xs text-emerald-200/60 mt-2">{T("All of these are run by NAFDAC. NAFDAC does not publish one “approved” tool, so if one is down or shows nothing, try another.")}</p>
+      <details className="mt-4">
+        <summary className="text-xs font-bold text-emerald-200 cursor-pointer">{T("More ways to check")}</summary>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {[{ l: T("Scan2Verify app (Android)"), h: TIS }, { l: T("Report a fake product"), h: REPORT }].map((x) => (
+            <a key={x.h} href={x.h} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700 text-emerald-100 hover:border-amber-400 text-xs font-bold px-3.5 py-2">{x.l} <ExternalLink className="w-3 h-3" /></a>
+          ))}
+          <a href="tel:07001623322" className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700 text-emerald-100 hover:border-amber-400 text-xs font-bold px-3.5 py-2">{T("Call NAFDAC: 0700-1-623322")}</a>
+        </div>
+      </details>
 
       <h2 className="font-display font-bold text-lg text-white mt-8">{T("On the pack, look for")}</h2>
       <ul className="mt-2 space-y-1.5 text-sm text-emerald-100/90 list-disc pl-5">
