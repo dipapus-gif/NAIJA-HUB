@@ -6,12 +6,13 @@ import { AlertTriangle, ArrowLeft, Check, Copy, Loader2, Plus, Users, X } from "
 import { Card, Field, btnCls, ghostBtn, inputCls, naira } from "@/components/tools/kit";
 
 interface Summary { id: number; name: string; code: string; amount_ngn: number; frequency: string; status: string; round: number; members: string | number; organiser: boolean }
-interface Member { id: number; name: string; position: number; hasAccount: boolean; phone?: string; payoutBank?: string; payoutAcct?: string }
+interface Member { id: number; name: string; position: number; hasAccount: boolean; phone?: string; payoutBank?: string; payoutAcct?: string; verified?: boolean }
 interface Pay { id: number; round: number; memberId: number; amount: number; reference: string; status: "REPORTED" | "CONFIRMED" | "REJECTED" }
 interface Circle {
   id: number; code: string; name: string; amount: number; frequency: string; status: string; round: number;
   pool: { bank: string; accountNo: string; accountName: string };
   isOrganiser: boolean; myMemberId: number | null; collectorId: number | null;
+  direct?: { enabled: boolean; collectorReady: boolean; collectorAccountName: string | null; feeNaira: number };
   members: Member[]; payments: Pay[]; payouts: { round: number; memberId: number; amount: number; reference: string }[];
 }
 
@@ -105,7 +106,7 @@ function PoolNotice() {
   return (
     <div role="note" className="flex gap-3 rounded-xl border border-amber-400/60 bg-amber-400/10 text-amber-100 px-4 py-3 text-sm">
       <AlertTriangle className="w-5 h-5 shrink-0 text-amber-300" />
-      <p><b>How the pool works.</b> Naija Hub is a ledger, not a bank or payment company. It does not hold or move money. Members transfer to the pool account the organiser names; the organiser confirms each payment against the bank alert; the app only lets a payout be recorded once <i>everyone</i> has paid, and the organiser then sends the payout to the person whose turn it is. Only join circles run by people you know and trust. Automatic collection and payout would need a licensed payment partner.</p>
+      <p><b>How the pool works.</b> Naija Hub is a ledger, not a bank or payment company. It does not hold or move money. Members transfer to the pool account the organiser names; the organiser confirms each payment against the bank alert; the app only lets a payout be recorded once <i>everyone</i> has paid, and the organiser then sends the payout to the person whose turn it is. Only join circles run by people you know and trust. When in-app payment is switched on, each member’s payment goes straight to the collector’s own verified bank account through Paystack. Naija Hub never holds the pot and only adds its fee.</p>
     </div>
   );
 }
@@ -119,12 +120,23 @@ function Detail({ id, onBack }: { id: number; onBack: () => void }) {
   const [nm, setNm] = useState({ name: "", phone: "" });
   const [pa, setPa] = useState({ bank: "", acct: "" });
   const [copied, setCopied] = useState(false);
+  const [banks, setBanks] = useState<{ name: string; code: string }[]>([]);
+  const [vp, setVp] = useState({ bankCode: "", acct: "" });
 
   const load = useCallback(async () => {
     const r = await api("GET", undefined, `?id=${id}`);
     if (r.ok) setC(r.circle as Circle); else setMsg(r.error || "Could not load.");
   }, [id]);
   useEffect(() => { load(); }, [load]);
+  const directOn = !!c?.direct?.enabled;
+  useEffect(() => { if (directOn) api("GET", undefined, "?banks=1").then((r) => setBanks((r.banks as { name: string; code: string }[]) ?? [])).catch(() => {}); }, [directOn]);
+
+  const payDirect = async () => {
+    setBusy(true); setMsg("");
+    const r = await api("POST", { id, action: "payInit" });
+    if (r.ok && r.url) { window.location.href = String(r.url); return; }
+    setBusy(false); setMsg(String(r.error || "Could not start the payment."));
+  };
 
   const act = async (body: Record<string, unknown>) => {
     setBusy(true); setMsg("");
@@ -184,6 +196,18 @@ function Detail({ id, onBack }: { id: number; onBack: () => void }) {
             })}
           </ul>
 
+          {mine && c.direct?.enabled && myPay?.status !== "CONFIRMED" && mine.id !== c.collectorId && (
+            <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-sm">
+              <p className="font-semibold">Pay {naira(c.amount)} in the app</p>
+              {c.direct.collectorReady ? (
+                <>
+                  <p className="text-xs text-stone-600 mt-1">Goes straight to {collector?.name}’s verified account{c.direct.collectorAccountName ? ` (${c.direct.collectorAccountName})` : ""}. Naija Hub adds a fee of {naira(c.direct.feeNaira)} and does not hold the money. You pay {naira(c.amount + c.direct.feeNaira)} in total.</p>
+                  <button disabled={busy} className={`${btnCls} mt-2`} onClick={payDirect}>Pay with Paystack</button>
+                </>
+              ) : <p className="text-xs text-stone-600 mt-1">{collector?.name} has not added a verified payout account yet, so in-app payment is not available this round. You can still pay by bank transfer below.</p>}
+            </div>
+          )}
+
           {mine && myPay?.status !== "CONFIRMED" && (
             <div className="mt-4 rounded-xl bg-stone-50 border border-stone-200 p-3">
               <Field label={`I have paid ${naira(c.amount)} to the pool`} hint="Enter the transfer reference or the time and amount on your receipt"><input className={inputCls} value={payRef} onChange={(e) => setPayRef(e.target.value)} /></Field>
@@ -205,6 +229,17 @@ function Detail({ id, onBack }: { id: number; onBack: () => void }) {
 
       {(c.isOrganiser || mine) && (
         <Card title="Payout account">
+          {c.direct?.enabled && (
+            <div className="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+              <p className="text-sm font-semibold">Receive contributions directly {mine?.verified ? "· verified ✓" : ""}</p>
+              <p className="text-xs text-stone-600 mt-1">Verify your account once. When it is your turn, members’ payments go straight to it.</p>
+              <div className="grid grid-cols-2 gap-3 mt-2">
+                <Field label="Bank"><select className={inputCls} value={vp.bankCode} onChange={(e) => setVp({ ...vp, bankCode: e.target.value })}><option value="">Choose bank</option>{banks.map((b, i) => <option key={b.code + i} value={b.code}>{b.name}</option>)}</select></Field>
+                <Field label="Account number"><input inputMode="numeric" maxLength={10} className={inputCls} value={vp.acct} onChange={(e) => setVp({ ...vp, acct: e.target.value })} /></Field>
+              </div>
+              <button disabled={busy || !vp.bankCode || vp.acct.length !== 10} className={`${btnCls} mt-3`} onClick={() => mine && act({ action: "setVerifiedPayout", memberId: mine.id, ...vp })}>Verify and save</button>
+            </div>
+          )}
           <p className="text-xs text-stone-600 mb-2">Where you want the pot sent when it is your turn. Only the organiser can see it.</p>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Bank"><input className={inputCls} value={pa.bank} onChange={(e) => setPa({ ...pa, bank: e.target.value })} /></Field>

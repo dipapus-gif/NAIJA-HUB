@@ -44,6 +44,8 @@ export default function TermsPage() {
       <p>Where payments are switched on, cards, bank transfers and USSD are processed by Paystack, and airtime, data and electricity are delivered through a licensed bills partner (VTpass). Naija Hub adds a service fee, shown in naira with the total before you pay: a percentage of the amount, with a minimum and a maximum. When you pay a business, the business receives the full amount you chose and the fee is added on top. Naija Hub does not see or store your card details.</p>
       <p>If a payment is taken but the airtime, data or electricity is not delivered, it will be refunded to the original payment method. Delivery can take a few minutes; keep your payment reference. Fees on completed deliveries are not refundable. Disputes about goods or services sold by a business are between you and that business.</p>
 
+      <p>Ajo circles: when you pay a contribution in the app, the money goes through Paystack straight to the verified bank account of that round’s collector. Naija Hub does not hold, pool or lend the money and only adds its service fee on top of your contribution. A circle is an arrangement between its members: Naija Hub does not guarantee that any member will keep paying, and does not recover money if someone stops. Only join circles run by people you trust. Fees are not refundable once a contribution has been paid to the collector.</p>
+
       <h2>8. Availability and changes</h2>
       <p>We try to keep the Service running but provide it “as is” and “as available”, without warranties of any kind. We may change, suspend or discontinue features at any time. We may update these Terms; if changes are material we will give notice in the Service. Continued use after changes means you accept them.</p>
 

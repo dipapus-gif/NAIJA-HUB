@@ -4,6 +4,8 @@ import { db } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureAjoTables, newCircleCode } from "@/lib/ajo";
 import { normalisePhone } from "@/lib/health";
+import { ensureAjoPayColumns } from "@/lib/ajoPay";
+import { calcFeeKobo, ensurePayTables, newReference, paystack, paystackConfigured } from "@/lib/pay";
 
 export const dynamic = "force-dynamic";
 
@@ -28,12 +30,19 @@ async function loadCircle(id: number, userId: number) {
     id: c.id, code: c.code, name: c.name, amount: c.amount_ngn, frequency: c.frequency, status: c.status, round,
     pool: { bank: c.pool_bank, accountNo: c.pool_acct_no, accountName: c.pool_acct_name },
     isOrganiser, myMemberId: me?.id ?? null,
+    direct: {
+      enabled: paystackConfigured(),
+      collectorReady: !!collector?.subaccount_code,
+      collectorAccountName: collector?.subaccount_code ? (collector.verified_name ?? null) : null,
+      feeNaira: calcFeeKobo(Number(c.amount_ngn) * 100) / 100,
+    },
     collectorId: collector?.id ?? null,
     members: members.map((m) => ({
       id: m.id, name: m.name, position: m.position, hasAccount: m.user_id != null,
       phone: isOrganiser ? m.phone : undefined,
       payoutBank: isOrganiser ? m.payout_bank : undefined,
       payoutAcct: isOrganiser ? m.payout_acct : undefined,
+      verified: !!m.subaccount_code,
     })),
     payments: payments.map((p) => ({ id: p.id, round: p.round, memberId: p.member_id, amount: p.amount_ngn, reference: p.reference, status: p.status })),
     payouts: payouts.map((p) => ({ round: p.round, memberId: p.member_id, amount: p.amount_ngn, reference: p.reference })),
@@ -44,7 +53,11 @@ export async function GET(request: Request) {
   const user = await getCurrentUser();
   if (!user) return fail("Sign in to use Ajo circles.", 401);
   try {
-    await ensureAjoTables();
+    await ensureAjoPayColumns();
+    if (new URL(request.url).searchParams.get("banks")) {
+      const r = await paystack<{ name: string; code: string }[]>("/bank?country=nigeria&perPage=200");
+      return NextResponse.json({ ok: r.ok, banks: (r.data ?? []).map((x) => ({ name: x.name, code: x.code })) });
+    }
     const id = Number(new URL(request.url).searchParams.get("id"));
     if (id) {
       const c = await loadCircle(id, user.id);
@@ -70,7 +83,7 @@ export async function POST(request: Request) {
   if (!user) return fail("Sign in to use Ajo circles.", 401);
   try {
     const b = await request.json();
-    await ensureAjoTables();
+    await ensureAjoPayColumns();
     const action = clean(b.action, 20);
 
     if (action === "create") {
@@ -127,7 +140,7 @@ export async function POST(request: Request) {
 
     if (action === "addMember") {
       if (!organiser) return fail("Only the organiser can add members.", 403);
-      if (round > 0) return fail("The circle has started, so members can’t be added.");
+      if (round > 0 || c.status !== "OPEN") return fail("The circle has started, so members can’t be added.");
       const name = clean(b.name, 60);
       if (!name) return fail("Enter the member’s name.");
       await db.execute(sql`INSERT INTO ajo_members (circle_id, name, phone, position) VALUES (${id}, ${name}, ${normalisePhone(clean(b.phone, 20))}, (SELECT COALESCE(MAX(position), -1) + 1 FROM ajo_members WHERE circle_id = ${id}))`);
@@ -144,6 +157,55 @@ export async function POST(request: Request) {
       if (!organiser && target.user_id !== user.id) return fail("You can only set your own payout account.", 403);
       await db.execute(sql`UPDATE ajo_members SET payout_bank = ${bank}, payout_acct = ${acct} WHERE id = ${mid}`);
       return NextResponse.json({ ok: true });
+    }
+
+    if (action === "setVerifiedPayout") {
+      const mid = Math.floor(Number(b.memberId));
+      const bankCode = clean(b.bankCode, 6);
+      const acct = clean(b.acct, 10);
+      if (!/^\d{2,6}$/.test(bankCode) || !/^\d{10}$/.test(acct)) return fail("Choose a bank and enter a 10-digit account number.");
+      const target = (await db.execute(sql`SELECT * FROM ajo_members WHERE id = ${mid} AND circle_id = ${id}`)).rows[0] as Row | undefined;
+      if (!target) return fail("Member not found.", 404);
+      if (!organiser && target.user_id !== user.id) return fail("You can only set your own payout account.", 403);
+      if (!paystackConfigured()) return fail("Direct payments are not switched on yet.", 503);
+      const res = await paystack<{ account_name: string }>(`/bank/resolve?account_number=${acct}&bank_code=${bankCode}`);
+      if (!res.ok || !res.data?.account_name) return fail(res.message ?? "Could not verify that account.");
+      const sub = await paystack<{ subaccount_code: string }>("/subaccount", { method: "POST", body: { business_name: `${String(target.name).slice(0, 40)} (${c.code})`, settlement_bank: bankCode, account_number: acct, percentage_charge: 0 } });
+      if (!sub.ok || !sub.data?.subaccount_code) return fail("Paystack could not set up that account.", 502);
+      const banks = await paystack<{ name: string; code: string }[]>("/bank?country=nigeria&perPage=200");
+      const bankName = banks.data?.find((x) => x.code === bankCode)?.name ?? bankCode;
+      await db.execute(sql`UPDATE ajo_members SET payout_bank=${bankName}, payout_acct=${acct}, bank_code=${bankCode}, verified_name=${res.data.account_name}, subaccount_code=${sub.data.subaccount_code} WHERE id=${mid}`);
+      return NextResponse.json({ ok: true, accountName: res.data.account_name });
+    }
+
+    if (action === "payInit") {
+      if (!paystackConfigured()) return fail("Direct payments are not switched on yet.", 503);
+      if (!memberRow) return fail("You are not a member of this circle.", 403);
+      const members = (await db.execute(sql`SELECT * FROM ajo_members WHERE circle_id = ${id} ORDER BY position`)).rows as Row[];
+      if (members.length < 2) return fail("A circle needs at least 2 members.");
+      const collector = members[round % members.length];
+      if (collector.id === memberRow.id) return fail("It is your turn to collect, so you do not pay this round.");
+      if (!collector.subaccount_code) return fail(`${collector.name} has not added a verified payout account yet.`);
+      const ex = (await db.execute(sql`SELECT status FROM ajo_payments WHERE circle_id = ${id} AND round = ${round} AND member_id = ${memberRow.id}`)).rows[0] as Row | undefined;
+      if (ex?.status === "CONFIRMED") return fail("You have already paid this round.");
+      await ensurePayTables();
+      // From the first direct payment on, the turn order is locked so nobody pays the wrong collector.
+      await db.execute(sql`UPDATE ajo_circles SET status = 'ACTIVE' WHERE id = ${id} AND status = 'OPEN'`);
+      const amountKobo = Number(c.amount_ngn) * 100;
+      const feeKobo = calcFeeKobo(amountKobo);
+      const totalKobo = amountKobo + feeKobo;
+      const reference = newReference();
+      await db.execute(sql`INSERT INTO pay_orders (reference, kind, payer_email, amount_kobo, fee_kobo, total_kobo, ajo_circle, ajo_round, ajo_member, ajo_collector) VALUES (${reference}, 'ajo', ${user.email}, ${amountKobo}, ${feeKobo}, ${totalKobo}, ${id}, ${round}, ${memberRow.id as number}, ${collector.id as number})`);
+      const origin = new URL(request.url).origin;
+      const r = await paystack<{ authorization_url: string }>("/transaction/initialize", {
+        method: "POST",
+        body: { email: user.email, amount: totalKobo, currency: "NGN", reference, callback_url: `${origin}/pay/done?ref=${reference}`, subaccount: collector.subaccount_code, transaction_charge: feeKobo, bearer: "account", metadata: { kind: "ajo", circle: c.code, round } },
+      });
+      if (!r.ok || !r.data?.authorization_url) {
+        await db.execute(sql`UPDATE pay_orders SET status='failed' WHERE reference=${reference}`);
+        return fail("Could not start the payment. Try again.", 502);
+      }
+      return NextResponse.json({ ok: true, url: r.data.authorization_url });
     }
 
     if (action === "report") {

@@ -21,7 +21,7 @@ export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent
         </div>
       </div>
       <PayBills percent={percent} minNaira={minNaira} maxNaira={maxNaira} enabled={billsEnabled} />
-      <p className="mt-4 text-xs opacity-60">Ajo contributions are not switched on: they need legal review before Naija Hub can hold group money.</p>
+      <p className="mt-4 text-xs opacity-60">Ajo contributions are paid from inside your Ajo circle, straight to that round’s collector. Naija Hub never holds the pot.</p>
     </div>
   );
 }

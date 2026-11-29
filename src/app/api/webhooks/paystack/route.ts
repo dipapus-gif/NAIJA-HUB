@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { ensurePaymentTables } from "@/lib/payments";
 import { markPaid, verifyPaystack } from "@/lib/pay";
 import { fulfil } from "@/lib/vtpass";
+import { settleAjo } from "@/lib/ajoPay";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -31,6 +32,7 @@ export async function POST(req: Request) {
     if (ev.event === "charge.success" && d.reference && typeof d.amount === "number") {
       await markPaid(d.reference, d.amount, d.currency ?? "", d.id != null ? String(d.id) : null);
       await fulfil(d.reference);
+      await settleAjo(d.reference);
     }
   } catch {
     return NextResponse.json({ ok: false }, { status: 500 }); // Paystack will retry

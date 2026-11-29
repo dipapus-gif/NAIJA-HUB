@@ -28,7 +28,8 @@ export function PayDone() {
       {st === "paid" && s?.kind === "bills" && s.delivery === "delivered" && <p className="mt-3 text-sm">Delivered. You paid {f(s?.total)} (fee {f(s?.fee)}).{s.token ? <> Your token: <b className="break-all">{s.token}</b></> : null}</p>}
       {st === "paid" && s?.kind === "bills" && s.delivery === "failed" && <p className="mt-3 text-sm text-amber-400">We took your payment but could not deliver. You will be refunded; keep your reference below.</p>}
       {st === "paid" && s?.kind === "bills" && s.delivery !== "delivered" && s.delivery !== "failed" && <p className="mt-3 text-sm opacity-80">Payment received. Delivering now, this can take a minute…</p>}
-      {st === "paid" && s?.kind !== "bills" && <p className="mt-3 text-sm">You paid {f(s?.total)} to {s?.business}. Fee included: {f(s?.fee)}. Paystack also emails you a receipt.</p>}
+      {st === "paid" && s?.kind === "ajo" && <p className="mt-3 text-sm">Contribution received: {f(s?.total)} (fee {f(s?.fee)}). It went straight to this round’s collector. Open your Ajo circle to see it marked as paid.</p>}
+      {st === "paid" && s?.kind === "business" && <p className="mt-3 text-sm">You paid {f(s?.total)} to {s?.business}. Fee included: {f(s?.fee)}. Paystack also emails you a receipt.</p>}
       {st === "pending" && <p className="mt-3 text-sm opacity-80">This can take a few seconds. If you were charged, it will show here shortly.</p>}
       {st && st !== "paid" && st !== "pending" && <p className="mt-3 text-sm opacity-80">Status: {st}. If money left your account, keep your reference and contact support.</p>}
       {ref && <p className="mt-4 text-[11px] opacity-60">Reference {ref}</p>}

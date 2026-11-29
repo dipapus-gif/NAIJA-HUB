@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { ensurePayTables, markPaid, naira, paystack } from "@/lib/pay";
 import { fulfil, requery } from "@/lib/vtpass";
+import { settleAjo } from "@/lib/ajoPay";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -24,6 +25,7 @@ export async function GET(req: Request) {
       o = r.rows[0] as typeof o;
     }
   }
+  if (o!.status === "paid" && o!.kind === "ajo") await settleAjo(ref);
   if (o!.status === "paid" && o!.kind === "bills") {
     if (o!.fulfil_status === "none") await fulfil(ref); else if (o!.fulfil_status === "processing") await requery(ref);
     r = await q();
