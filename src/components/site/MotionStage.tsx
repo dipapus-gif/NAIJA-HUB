@@ -113,6 +113,7 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [small, setSmall] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const [ready, setReady] = useState<boolean[]>(() => CHAPTERS.map(() => false));
   const total = CHAPTERS.length + 1; // + finale
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
@@ -135,7 +136,7 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
     const apply = () => {
       videos.current.forEach((v, i) => {
         if (!v) return;
-        if (playing && i === cur && !document.hidden) v.play().catch(() => {});
+        if (playing && i === cur && !document.hidden) v.play().then(() => setBlocked(false)).catch(() => setBlocked(true));
         else v.pause();
       });
     };
@@ -143,6 +144,18 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
     document.addEventListener("visibilitychange", apply);
     return () => document.removeEventListener("visibilitychange", apply);
   }, [cur, playing]);
+
+  // Phones in Low Power Mode (and some data savers) refuse to autoplay. The first tap or key press anywhere starts the motion.
+  useEffect(() => {
+    if (!blocked) return;
+    const retry = () => {
+      const v = videos.current[cur];
+      if (v) v.play().then(() => setBlocked(false)).catch(() => {});
+    };
+    window.addEventListener("touchend", retry, { once: true, passive: true });
+    window.addEventListener("click", retry, { once: true });
+    return () => { window.removeEventListener("touchend", retry); window.removeEventListener("click", retry); };
+  }, [blocked, cur]);
 
   const goTo = (i: number) => {
     const el = ref.current;
@@ -158,7 +171,7 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
 
   return (
     <div ref={ref} className="relative" style={{ height: `${total * 85}vh` }} id="motion">
-      <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-hidden bg-[#061A14]">
+      <div className="sticky top-16 h-[calc(100vh-4rem)] supports-[height:100dvh]:h-[calc(100dvh-4rem)] overflow-hidden bg-[#061A14]">
         {/* Visual layer: every chapter keeps its own real video; only the active one plays */}
         <div aria-hidden className="absolute inset-0">
           {CHAPTERS.map((c, i) => {
@@ -178,7 +191,9 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
                   disablePictureInPicture
                   autoPlay={i === cur && playing}
                   preload={near ? "auto" : "none"}
+                  poster={c.poster}
                   onCanPlay={() => setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v))))}
+                  onLoadedData={() => setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v))))}
                   className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
                   style={{ opacity: ready[i] ? 1 : 0 }}
                 >
@@ -190,6 +205,7 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
             );
           })}
         </div>
+        <div className="absolute inset-0 bg-[#061A14]/45 sm:bg-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#061A14]/90 via-[#061A14]/45 to-[#061A14]/10" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#061A14]/85 via-transparent to-[#061A14]/40" />
 
@@ -273,6 +289,12 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
         </div>
 
         <ChevronDown className="absolute bottom-5 left-1/2 -translate-x-1/2 w-5 h-5 text-white/70 animate-bounce z-10" aria-hidden />
+        {blocked && playing && (
+          <button type="button" onClick={() => { const v = videos.current[cur]; v?.play().then(() => setBlocked(false)).catch(() => {}); }}
+            className="absolute bottom-5 left-1/2 -translate-x-1/2 translate-y-[-2.5rem] z-20 inline-flex items-center gap-2 rounded-full bg-amber-400 text-stone-950 text-xs font-bold px-4 py-2 cursor-pointer shadow-lg">
+            <Play className="w-3.5 h-3.5" /> {pick(lang, "Tap to play motion", "Tap make e move", "Tẹ láti ṣeré", "Taɓa don kunna", "Pịa ka ọ malite")}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
