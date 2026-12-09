@@ -177,34 +177,36 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
         {/* Visual layer: every chapter keeps its own real video; only the active one plays */}
         <div aria-hidden className="absolute inset-0">
           {CHAPTERS.map((c, i) => {
-            const near = Math.abs(i - cur) <= 1;
             const Scene = SCENES[Math.min(i, SCENES.length - 1)];
             return (
               <div key={c.video} className="absolute inset-0 transition-opacity duration-700 ease-out" style={{ opacity: i === cur ? 1 : 0 }}>
                 {/* The illustrated scene is always there; the real video fades in over it once it can play */}
                 <Scene />
-                <video
-                  ref={(el) => {
-                    videos.current[i] = el;
-                    // React renders `muted` as a property, not an attribute; iPhones only autoplay if the attribute is really there.
-                    if (el) { el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); el.setAttribute("webkit-playsinline", ""); }
-                  }}
-                  muted
-                  loop
-                  playsInline
-                  disablePictureInPicture
-                  autoPlay={i === cur && playing}
-                  preload={near ? "auto" : "none"}
-                  poster={c.poster}
-                  onCanPlay={() => { if (i === cur && playing) videos.current[i]?.play().catch(() => {}); setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v)))); }}
-                  onLoadedData={() => { if (i === cur && playing) videos.current[i]?.play().catch(() => {}); setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v)))); }}
-                  className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
-                  style={{ opacity: ready[i] || i === cur ? 1 : 0 }}
-                >
-                  {[c.local, ...videoSources(c.video, { small })].map((src) => (
-                    <source key={src} src={src} type="video/mp4" />
-                  ))}
-                </video>
+                {/* Phones only keep a few video decoders alive. Mounting just this chapter and the next frees the rest, so chapters 5-7 still play. */}
+                {(i === cur || i === cur + 1) && (
+                  <video
+                    ref={(el) => {
+                      videos.current[i] = el;
+                      // React renders `muted` as a property, not an attribute; iPhones only autoplay if the attribute is really there.
+                      if (el) { el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); el.setAttribute("webkit-playsinline", ""); }
+                    }}
+                    muted
+                    loop
+                    playsInline
+                    disablePictureInPicture
+                    autoPlay={i === cur && playing}
+                    preload={i === cur ? "auto" : "metadata"}
+                    poster={c.poster}
+                    onCanPlay={() => { if (i === cur && playing) videos.current[i]?.play().catch(() => {}); setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v)))); }}
+                    onLoadedData={() => { if (i === cur && playing) videos.current[i]?.play().catch(() => {}); setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v)))); }}
+                    className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+                    style={{ opacity: ready[i] || i === cur ? 1 : 0 }}
+                  >
+                    {[c.local, ...videoSources(c.video, { small })].map((src) => (
+                      <source key={src} src={src} type="video/mp4" />
+                    ))}
+                  </video>
+                )}
               </div>
             );
           })}
