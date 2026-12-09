@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AIRTIME, DATA, DISCOS } from "@/lib/vtpass.names";
+import { AIRTIME, DATA, DISCOS, INTERNET, TV, VERIFIABLE } from "@/lib/vtpass.names";
 
-type Kind = "airtime" | "data" | "electricity";
+export type BillKind = "airtime" | "data" | "electricity" | "tv" | "internet";
 type Plan = { code: string; name: string; amount: number };
 const f = (n: number) => "₦" + n.toLocaleString("en-NG", { maximumFractionDigits: 2 });
+const LISTS: Record<BillKind, Record<string, string>> = { airtime: AIRTIME, data: DATA, electricity: DISCOS, tv: TV, internet: INTERNET };
+const TITLE: Record<BillKind, string> = { airtime: "Airtime", data: "Data", electricity: "Electricity", tv: "TV subscription", internet: "Internet" };
 
-export function PayBills({ percent, minNaira, maxNaira, enabled }: { percent: number; minNaira: number; maxNaira: number; enabled: boolean }) {
-  const [kind, setKind] = useState<Kind>("airtime");
-  const [service, setService] = useState("mtn");
+export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind: BillKind; percent: number; minNaira: number; maxNaira: number; enabled: boolean }) {
+  const list = LISTS[kind];
+  const [service, setService] = useState(Object.keys(list)[0]);
   const [target, setTarget] = useState("");
   const [amount, setAmount] = useState("");
   const [type, setType] = useState("prepaid");
@@ -20,17 +22,19 @@ export function PayBills({ percent, minNaira, maxNaira, enabled }: { percent: nu
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const list = kind === "airtime" ? AIRTIME : kind === "data" ? DATA : DISCOS;
-  useEffect(() => { setService(Object.keys(list)[0]); setPlans([]); setPlan(""); setHolder(""); setMsg(""); }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  const picksPlan = kind === "data" || kind === "tv" || kind === "internet";
+  const needsCheck = kind === "electricity" || VERIFIABLE.has(service);
+  useEffect(() => { setService(Object.keys(LISTS[kind])[0]); setTarget(""); setAmount(""); setHolder(""); setMsg(""); }, [kind]);
   useEffect(() => {
-    if (kind !== "data" || !enabled) return;
-    setPlans([]); setPlan("");
+    setPlans([]); setPlan(""); setHolder("");
+    if (!picksPlan || !enabled) return;
     fetch(`/api/pay/bills?service=${service}`).then((r) => r.json()).then((j: { ok: boolean; plans?: Plan[] }) => j.ok && setPlans(j.plans ?? [])).catch(() => {});
-  }, [kind, service, enabled]);
+  }, [picksPlan, service, enabled]);
 
-  const base = kind === "data" ? plans.find((p) => p.code === plan)?.amount ?? 0 : Number(amount);
+  const base = picksPlan ? plans.find((p) => p.code === plan)?.amount ?? 0 : Number(amount);
   const valid = Number.isFinite(base) && base > 0;
   const fee = valid ? Math.min(maxNaira, Math.max(minNaira, Math.round(base * percent) / 100)) : 0;
+  const targetLabel = kind === "electricity" ? "Meter number" : kind === "tv" ? "Smartcard / IUC number" : service === "smile-direct" ? "Smile account number" : "Phone number";
 
   async function verify() {
     setHolder(""); setMsg("Checking…");
@@ -41,7 +45,7 @@ export function PayBills({ percent, minNaira, maxNaira, enabled }: { percent: nu
   async function pay() {
     setBusy(true); setMsg("");
     try {
-      const r = await fetch("/api/pay/bills", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ service, target, email, amount: Number(amount), variation: kind === "data" ? plan : kind === "electricity" ? type : "" }) });
+      const r = await fetch("/api/pay/bills", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ service, target, email, amount: Number(amount), variation: picksPlan ? plan : kind === "electricity" ? type : "" }) });
       const j = (await r.json()) as { ok: boolean; url?: string; error?: string };
       if (j.ok && j.url) { window.location.href = j.url; return; }
       setMsg(j.error ?? "Could not start the payment.");
@@ -49,15 +53,13 @@ export function PayBills({ percent, minNaira, maxNaira, enabled }: { percent: nu
     setBusy(false);
   }
   const inp = "w-full rounded-lg border border-emerald-800/60 bg-transparent px-3 py-2 text-sm";
-  const tab = (k: Kind, t: string) => <button type="button" key={k} onClick={() => setKind(k)} className={`rounded-full px-4 py-1.5 text-sm font-bold cursor-pointer border ${kind === k ? "bg-amber-400 text-stone-950 border-amber-400" : "border-emerald-800/60"}`}>{t}</button>;
 
   return (
-    <div className="mt-4 rounded-2xl border border-emerald-900/40 p-4">
-      <h2 className="font-bold">Airtime, data and electricity</h2>
+    <div id="pay-form" className="rounded-2xl border border-emerald-900/40 p-4">
+      <h2 className="font-bold">{TITLE[kind]}</h2>
       {!enabled && <p className="mt-2 text-sm text-amber-400">Not switched on yet.</p>}
-      <div className="mt-3 flex gap-2 flex-wrap">{tab("airtime", "Airtime")}{tab("data", "Data")}{tab("electricity", "Electricity")}</div>
       <div className="mt-3 space-y-3">
-        <label className="block text-sm">{kind === "electricity" ? "Distribution company" : "Network"}
+        <label className="block text-sm">{kind === "electricity" ? "Distribution company" : kind === "tv" || kind === "internet" ? "Provider" : "Network"}
           <select className={inp} value={service} onChange={(e) => setService(e.target.value)}>{Object.entries(list).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         </label>
         {kind === "electricity" && (
@@ -65,16 +67,16 @@ export function PayBills({ percent, minNaira, maxNaira, enabled }: { percent: nu
             <select className={inp} value={type} onChange={(e) => { setType(e.target.value); setHolder(""); }}><option value="prepaid">Prepaid</option><option value="postpaid">Postpaid</option></select>
           </label>
         )}
-        <label className="block text-sm">{kind === "electricity" ? "Meter number" : "Phone number"}
+        <label className="block text-sm">{targetLabel}
           <input className={inp} inputMode="numeric" value={target} onChange={(e) => { setTarget(e.target.value); setHolder(""); }} />
         </label>
-        {kind === "electricity" && (
+        {needsCheck && (
           <div className="text-sm">
-            <button type="button" onClick={verify} disabled={!enabled || target.length < 6} className="rounded-lg border border-emerald-600 px-3 py-1.5 font-bold disabled:opacity-40 cursor-pointer">Check meter name</button>
-            {holder && <span className="ml-2">Meter holder: <b>{holder}</b></span>}
+            <button type="button" onClick={verify} disabled={!enabled || target.length < 6} className="rounded-lg border border-emerald-600 px-3 py-1.5 font-bold disabled:opacity-40 cursor-pointer">Check name on account</button>
+            {holder && <span className="ml-2">Account holder: <b>{holder}</b></span>}
           </div>
         )}
-        {kind === "data" ? (
+        {picksPlan ? (
           <label className="block text-sm">Plan
             <select className={inp} value={plan} onChange={(e) => setPlan(e.target.value)}><option value="">{plans.length ? "Choose a plan" : "Loading plans…"}</option>{plans.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}</select>
           </label>
@@ -85,13 +87,13 @@ export function PayBills({ percent, minNaira, maxNaira, enabled }: { percent: nu
       </div>
       {valid && (
         <dl className="mt-4 rounded-xl border border-emerald-900/40 p-3 text-sm space-y-1">
-          <div className="flex justify-between"><dt>{kind === "electricity" ? "Electricity" : kind === "data" ? "Data plan" : "Airtime"}</dt><dd>{f(base)}</dd></div>
+          <div className="flex justify-between"><dt>{TITLE[kind]}</dt><dd>{f(base)}</dd></div>
           <div className="flex justify-between"><dt>Naija Hub fee ({percent}%, min {f(minNaira)}, max {f(maxNaira)})</dt><dd>{f(fee)}</dd></div>
           <div className="flex justify-between font-bold border-t border-emerald-900/40 pt-1"><dt>You pay</dt><dd>{f(base + fee)}</dd></div>
         </dl>
       )}
       {msg && <p className="mt-3 text-sm text-red-400">{msg}</p>}
-      <button type="button" disabled={!enabled || !valid || !email || !target || busy || (kind === "electricity" && !holder)} onClick={pay} className="mt-4 w-full rounded-lg bg-amber-400 text-stone-950 font-bold py-3 disabled:opacity-40 cursor-pointer">{busy ? "Starting…" : "Pay with Paystack"}</button>
+      <button type="button" disabled={!enabled || !valid || !email || !target || busy || (needsCheck && !holder)} onClick={pay} className="mt-4 w-full rounded-lg bg-amber-400 text-stone-950 font-bold py-3 disabled:opacity-40 cursor-pointer">{busy ? "Starting…" : "Pay with Paystack"}</button>
     </div>
   );
 }

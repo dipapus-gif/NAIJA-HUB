@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { calcFeeKobo, ensurePayTables, newReference, paystack, paystackConfigured } from "@/lib/pay";
-import { AIRTIME, DATA, DISCOS, getVariations, verifyMeter, vtConfigured } from "@/lib/vtpass";
+import { AIRTIME, DATA, DISCOS, getVariations, PLANS, VERIFIABLE, verifyMeter, vtConfigured } from "@/lib/vtpass";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   if (!vtConfigured()) return NextResponse.json({ ok: false, error: "Bills are not switched on yet." }, { status: 503 });
   const u = new URL(req.url);
   const service = u.searchParams.get("service") ?? "";
-  if (service in DATA) {
+  if (service in PLANS && !u.searchParams.get("meter")) {
     const plans = await getVariations(service);
     return plans?.length ? NextResponse.json({ ok: true, plans }) : NextResponse.json({ ok: false, error: "Could not load plans." }, { status: 502 });
   }
@@ -39,10 +39,12 @@ export async function POST(req: Request) {
   if (service in AIRTIME) {
     amountNaira = Number(b.amount);
     if (!Number.isFinite(amountNaira) || amountNaira < RANGE.airtime[0] || amountNaira > RANGE.airtime[1]) return NextResponse.json({ ok: false, error: `Airtime is ₦${RANGE.airtime[0]} to ₦${RANGE.airtime[1].toLocaleString("en-NG")}` }, { status: 400 });
-  } else if (service in DATA) {
+  } else if (service in PLANS) {
     // Price comes from VTpass, never from the browser.
+    if (!(service in DATA) && !/^\d{6,20}$/.test(target) && !(service === "spectranet" && /^0[789][01]\d{8}$/.test(target))) return NextResponse.json({ ok: false, error: "Check the smartcard, account or phone number" }, { status: 400 });
     const plan = (await getVariations(service))?.find((p) => p.code === variation);
-    if (!plan) return NextResponse.json({ ok: false, error: "Pick a data plan" }, { status: 400 });
+    if (!plan) return NextResponse.json({ ok: false, error: "Pick a plan" }, { status: 400 });
+    if (VERIFIABLE.has(service) && !(await verifyMeter(service, target, ""))?.ok) return NextResponse.json({ ok: false, error: "Could not verify that smartcard or account number" }, { status: 400 });
     amountNaira = plan.amount; variationCode = plan.code;
   } else if (service in DISCOS) {
     if (!["prepaid", "postpaid"].includes(variation)) return NextResponse.json({ ok: false, error: "Choose prepaid or postpaid" }, { status: 400 });

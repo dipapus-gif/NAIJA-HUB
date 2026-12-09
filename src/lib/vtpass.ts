@@ -9,8 +9,8 @@ import { ensurePayTables } from "@/lib/pay";
 export const vtConfigured = () => !!(process.env.VTPASS_API_KEY && process.env.VTPASS_PUBLIC_KEY && process.env.VTPASS_SECRET_KEY);
 const base = () => (process.env.VTPASS_BASE_URL ?? "https://sandbox.vtpass.com/api").replace(/\/$/, "");
 
-import { AIRTIME, DATA, DISCOS } from "@/lib/vtpass.names";
-export { AIRTIME, DATA, DISCOS };
+import { AIRTIME, DATA, DISCOS, INTERNET, PLANS, TV, VERIFIABLE } from "@/lib/vtpass.names";
+export { AIRTIME, DATA, DISCOS, INTERNET, PLANS, TV, VERIFIABLE };
 
 type VtRes = { code?: string; response_description?: string; content?: { transactions?: { status?: string; transactionId?: string }; Customer_Name?: string; error?: string; varations?: unknown; variations?: unknown }; purchased_code?: string; token?: string; Token?: string };
 
@@ -24,15 +24,18 @@ async function vt(path: string, method: "GET" | "POST", body?: Record<string, st
 }
 
 export async function getVariations(serviceID: string) {
-  if (!(serviceID in DATA)) return null;
+  if (!(serviceID in PLANS)) return null;
   const r = await vt(`/service-variations?serviceID=${serviceID}`, "GET");
   const list = ((r?.content?.variations ?? r?.content?.varations) as { variation_code: string; name: string; variation_amount: string }[] | undefined) ?? [];
   return list.map((v) => ({ code: v.variation_code, name: v.name, amount: Number(v.variation_amount) })).filter((v) => v.code && Number.isFinite(v.amount) && v.amount > 0);
 }
 
 export async function verifyMeter(serviceID: string, meter: string, type: string) {
-  if (!(serviceID in DISCOS) || !/^\d{6,20}$/.test(meter) || !["prepaid", "postpaid"].includes(type)) return null;
-  const r = await vt("/merchant-verify", "POST", { serviceID, billersCode: meter, type });
+  const isDisco = serviceID in DISCOS;
+  if (!isDisco && !VERIFIABLE.has(serviceID)) return null;
+  if (!/^\d{6,20}$/.test(meter)) return null;
+  if (isDisco && !["prepaid", "postpaid"].includes(type)) return null;
+  const r = await vt("/merchant-verify", "POST", isDisco ? { serviceID, billersCode: meter, type } : { serviceID, billersCode: meter });
   if (r?.code !== "000" || r.content?.error || !r.content?.Customer_Name) return { ok: false as const };
   return { ok: true as const, name: r.content.Customer_Name };
 }
@@ -70,8 +73,9 @@ export async function fulfil(reference: string) {
   const o = claimed.rows[0] as { service: string; target: string; variation: string | null; amount_kobo: string; request_id: string } | undefined;
   if (!o) return;
   const amount = Number(o.amount_kobo) / 100;
-  const body: Record<string, string | number> = { request_id: o.request_id, serviceID: o.service, amount, phone: o.target, billersCode: o.target };
-  if (o.service in DATA) body.variation_code = o.variation ?? "";
+  const body: Record<string, string | number> = { request_id: o.request_id, serviceID: o.service, amount, phone: process.env.VTPASS_CONTACT_PHONE && !(o.service in AIRTIME || o.service in DATA) ? process.env.VTPASS_CONTACT_PHONE : o.target, billersCode: o.target };
+  if (o.service in PLANS) body.variation_code = o.variation ?? "";
+  if (o.service === "dstv" || o.service === "gotv") body.subscription_type = "change";
   if (o.service in DISCOS) body.variation_code = o.variation ?? "prepaid";
   const r = await vt("/pay", "POST", body);
   await save(reference, classify(r), r);

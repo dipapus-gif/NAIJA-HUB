@@ -6,3 +6,10 @@ export const DISCOS: Record<string, string> = {
   "enugu-electric": "Enugu (EEDC)", "benin-electric": "Benin (BEDC)", "yola-electric": "Yola (YEDC)", "aba-electric": "Aba (APLE)",
 };
 
+
+export const TV: Record<string, string> = { dstv: "DStv", gotv: "GOtv", startimes: "StarTimes" };
+export const INTERNET: Record<string, string> = { spectranet: "Spectranet", "smile-direct": "Smile" };
+/** Every service sold as a plan picked from a list (data bundles, TV bouquets, internet plans). */
+export const PLANS: Record<string, string> = { ...DATA, ...TV, ...INTERNET };
+/** Services where the customer's smartcard or account must be checked before paying. */
+export const VERIFIABLE = new Set(["dstv", "gotv", "startimes", "smile-direct"]);

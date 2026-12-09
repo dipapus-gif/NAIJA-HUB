@@ -2,17 +2,60 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PayBills } from "@/components/site/PayBills";
+import { Zap, Smartphone, Wifi, Tv, Globe, Store, Users, Plane, Home, GraduationCap, Landmark, Send, type LucideIcon } from "lucide-react";
+import { PayBills, type BillKind } from "@/components/site/PayBills";
+
+type Tile = { id: string; label: string; Icon: LucideIcon; kind?: BillKind; href?: string; soon?: boolean; note?: string };
+const SECTIONS: { title: string; tiles: Tile[] }[] = [
+  { title: "Bills payment", tiles: [
+    { id: "airtime", label: "Airtime", Icon: Smartphone, kind: "airtime" },
+    { id: "data", label: "Data", Icon: Wifi, kind: "data" },
+    { id: "electricity", label: "Electricity", Icon: Zap, kind: "electricity" },
+    { id: "tv", label: "TV", Icon: Tv, kind: "tv" },
+    { id: "internet", label: "Internet", Icon: Globe, kind: "internet" },
+    { id: "school", label: "School & exam fees", Icon: GraduationCap, soon: true },
+    { id: "gov", label: "Government", Icon: Landmark, soon: true },
+  ] },
+  { title: "Pay people & businesses", tiles: [
+    { id: "biz", label: "Pay a business", Icon: Store, href: "#biz" },
+    { id: "ajo", label: "Ajo circle", Icon: Users, href: "/ajo" },
+    { id: "remit", label: "Send money abroad", Icon: Send, soon: true },
+  ] },
+  { title: "Travel & home", tiles: [
+    { id: "flights", label: "Flights", Icon: Plane, href: "/flights", note: "Opens Wakanow and airlines" },
+    { id: "apts", label: "Apartment finder", Icon: Home, href: "/apartments" },
+  ] },
+];
 
 export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent: number; minNaira: number; maxNaira: number; billsEnabled: boolean }) {
+  const [kind, setKind] = useState<BillKind>("airtime");
   const [code, setCode] = useState("");
   const clean = code.trim().split("/").pop() ?? "";
   const ok = /^[a-f0-9]{8}$/.test(clean);
+  const tileCls = "flex flex-col items-center text-center gap-1.5 rounded-2xl border p-3 text-xs font-bold";
+
   return (
     <div className="max-w-xl mx-auto">
-      <h1 className="font-display font-bold text-3xl">Pay in the app</h1>
-      <p className="mt-2 text-sm opacity-80">Pay a business through Naija Hub with your card, bank transfer or USSD, via Paystack. The fee is shown before you pay.</p>
-      <div className="mt-6 rounded-2xl border border-emerald-900/40 p-4">
+      <h1 className="font-display font-bold text-3xl">All services</h1>
+      <p className="mt-2 text-sm opacity-80">Pay with your card, bank transfer or USSD, through Paystack. The fee is shown before you pay.</p>
+
+      {SECTIONS.map((sec) => (
+        <section key={sec.title} className="mt-6">
+          <h2 className="font-bold text-sm uppercase tracking-wide opacity-70">{sec.title}</h2>
+          <div className="mt-2 grid grid-cols-3 sm:grid-cols-4 gap-2">
+            {sec.tiles.map(({ id, label, Icon, kind: k, href, soon, note }) => {
+              const inner = <><Icon className="w-6 h-6" aria-hidden /><span>{label}</span>{soon && <span className="text-[10px] font-normal opacity-70">Coming soon</span>}{note && <span className="text-[10px] font-normal opacity-70">{note}</span>}</>;
+              if (soon) return <div key={id} className={`${tileCls} border-emerald-900/30 opacity-50`} aria-disabled>{inner}</div>;
+              if (k) return <button key={id} type="button" onClick={() => { setKind(k); document.getElementById("pay-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`${tileCls} cursor-pointer ${kind === k ? "border-amber-400 bg-amber-400/10" : "border-emerald-800/60 hover:border-amber-400"}`}>{inner}</button>;
+              return <Link key={id} href={href!} className={`${tileCls} border-emerald-800/60 hover:border-amber-400`}>{inner}</Link>;
+            })}
+          </div>
+        </section>
+      ))}
+
+      <div className="mt-6"><PayBills kind={kind} percent={percent} minNaira={minNaira} maxNaira={maxNaira} enabled={billsEnabled} /></div>
+
+      <div id="biz" className="mt-4 rounded-2xl border border-emerald-900/40 p-4">
         <h2 className="font-bold">Pay a business</h2>
         <p className="text-sm opacity-80 mt-1">Open the payment link the business gave you, or paste its code or link here.</p>
         <div className="mt-3 flex gap-2">
@@ -20,8 +63,7 @@ export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent
           {ok ? <Link href={`/pay/b/${clean}`} className="rounded-lg bg-amber-400 text-stone-950 font-bold text-sm px-4 py-2">Go</Link> : <span className="rounded-lg bg-amber-400/40 text-stone-950 font-bold text-sm px-4 py-2">Go</span>}
         </div>
       </div>
-      <PayBills percent={percent} minNaira={minNaira} maxNaira={maxNaira} enabled={billsEnabled} />
-      <p className="mt-4 text-xs opacity-60">Ajo contributions are paid from inside your Ajo circle, straight to that round’s collector. Naija Hub never holds the pot.</p>
+      <p className="mt-4 text-xs opacity-60">Savings accounts, cards, shopping, gift cards and sending money abroad need a licensed bank or wallet, so Naija Hub does not offer them. Ajo contributions go straight to that round’s collector; Naija Hub never holds the pot.</p>
     </div>
   );
 }
