@@ -153,8 +153,10 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
       if (v) v.play().then(() => setBlocked(false)).catch(() => {});
     };
     window.addEventListener("touchend", retry, { once: true, passive: true });
+    window.addEventListener("pointerdown", retry, { once: true });
+    window.addEventListener("keydown", retry, { once: true });
     window.addEventListener("click", retry, { once: true });
-    return () => { window.removeEventListener("touchend", retry); window.removeEventListener("click", retry); };
+    return () => { window.removeEventListener("touchend", retry); window.removeEventListener("pointerdown", retry); window.removeEventListener("keydown", retry); window.removeEventListener("click", retry); };
   }, [blocked, cur]);
 
   const goTo = (i: number) => {
@@ -193,7 +195,7 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
                   preload={near ? "auto" : "none"}
                   poster={c.poster}
                   onCanPlay={() => setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v))))}
-                  onLoadedData={() => setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v))))}
+                  onLoadedData={() => { if (i === cur && playing) videos.current[i]?.play().catch(() => {}); setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v)))); }}
                   className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
                   style={{ opacity: ready[i] ? 1 : 0 }}
                 >
@@ -289,12 +291,6 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
         </div>
 
         <ChevronDown className="absolute bottom-5 left-1/2 -translate-x-1/2 w-5 h-5 text-white/70 animate-bounce z-10" aria-hidden />
-        {blocked && playing && (
-          <button type="button" onClick={() => { const v = videos.current[cur]; v?.play().then(() => setBlocked(false)).catch(() => {}); }}
-            className="absolute bottom-5 left-1/2 -translate-x-1/2 translate-y-[-2.5rem] z-20 inline-flex items-center gap-2 rounded-full bg-amber-400 text-stone-950 text-xs font-bold px-4 py-2 cursor-pointer shadow-lg">
-            <Play className="w-3.5 h-3.5" /> {pick(lang, "Tap to play motion", "Tap make e move", "Tẹ láti ṣeré", "Taɓa don kunna", "Pịa ka ọ malite")}
-          </button>
-        )}
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
