@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Zap, Smartphone, Wifi, Tv, Globe, Store, Users, Plane, Home, GraduationCap, Landmark, Send, type LucideIcon } from "lucide-react";
+import { ShoppingBag, Utensils, Tag, Package, Zap, Smartphone, Wifi, Tv, Globe, Store, Users, Plane, Home, GraduationCap, Landmark, Send, type LucideIcon } from "lucide-react";
 import { PayBills, type BillKind } from "@/components/site/PayBills";
 
-type Tile = { id: string; label: string; Icon: LucideIcon; kind?: BillKind; href?: string; soon?: boolean; note?: string };
+type Tile = { id: string; label: string; Icon: LucideIcon; kind?: BillKind; href?: string; ext?: string; soon?: boolean; note?: string };
 const SECTIONS: { title: string; tiles: Tile[] }[] = [
   { title: "Bills payment", tiles: [
     { id: "airtime", label: "Airtime", Icon: Smartphone, kind: "airtime" },
@@ -15,6 +15,15 @@ const SECTIONS: { title: string; tiles: Tile[] }[] = [
     { id: "internet", label: "Internet", Icon: Globe, kind: "internet" },
     { id: "school", label: "School & exam fees", Icon: GraduationCap, kind: "exams" },
     { id: "gov", label: "Government", Icon: Landmark, soon: true },
+  ] },
+  { title: "Shopping & food", tiles: [
+    { id: "temu", label: "Temu", Icon: ShoppingBag, ext: "https://www.temu.com", note: "Opens the store" },
+    { id: "ali", label: "AliExpress", Icon: Package, ext: "https://www.aliexpress.com", note: "Opens the store" },
+    { id: "jumia", label: "Jumia", Icon: ShoppingBag, ext: "https://www.jumia.com.ng", note: "Opens the store" },
+    { id: "konga", label: "Konga", Icon: ShoppingBag, ext: "https://www.konga.com", note: "Opens the store" },
+    { id: "jiji", label: "Jiji", Icon: Tag, ext: "https://jiji.ng", note: "Opens the site" },
+    { id: "chow", label: "Chowdeck", Icon: Utensils, ext: "https://chowdeck.com", note: "Opens the site" },
+    { id: "gift", label: "Gift cards", Icon: Tag, soon: true },
   ] },
   { title: "Pay people & businesses", tiles: [
     { id: "biz", label: "Pay a business", Icon: Store, href: "#biz" },
@@ -43,10 +52,11 @@ export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent
         <section key={sec.title} className="mt-6">
           <h2 className="font-bold text-sm uppercase tracking-wide opacity-70">{sec.title}</h2>
           <div className="mt-2 grid grid-cols-3 sm:grid-cols-4 gap-2">
-            {sec.tiles.map(({ id, label, Icon, kind: k, href, soon, note }) => {
+            {sec.tiles.map(({ id, label, Icon, kind: k, href, ext, soon, note }) => {
               const inner = <><Icon className="w-6 h-6" aria-hidden /><span>{label}</span>{soon && <span className="text-[10px] font-normal opacity-70">Coming soon</span>}{note && <span className="text-[10px] font-normal opacity-70">{note}</span>}</>;
               if (soon) return <div key={id} className={`${tileCls} border-emerald-900/30 opacity-50`} aria-disabled>{inner}</div>;
               if (k) return <button key={id} type="button" onClick={() => { setKind(k); document.getElementById("pay-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`${tileCls} cursor-pointer ${kind === k ? "border-amber-400 bg-amber-400/10" : "border-emerald-800/60 hover:border-amber-400"}`}>{inner}</button>;
+              if (ext) return <a key={id} href={ext} target="_blank" rel="noopener noreferrer" className={`${tileCls} border-emerald-800/60 hover:border-amber-400`}>{inner}</a>;
               return <Link key={id} href={href!} className={`${tileCls} border-emerald-800/60 hover:border-amber-400`}>{inner}</Link>;
             })}
           </div>
@@ -63,7 +73,7 @@ export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent
           {ok ? <Link href={`/pay/b/${clean}`} className="rounded-lg bg-amber-400 text-stone-950 font-bold text-sm px-4 py-2">Go</Link> : <span className="rounded-lg bg-amber-400/40 text-stone-950 font-bold text-sm px-4 py-2">Go</span>}
         </div>
       </div>
-      <p className="mt-4 text-xs opacity-60">Savings accounts, cards, shopping, gift cards and sending money abroad need a licensed bank or wallet, so Naija Hub does not offer them. Ajo contributions go straight to that round’s collector; Naija Hub never holds the pot.</p>
+      <p className="mt-4 text-xs opacity-60">Shopping and food tiles open the store’s own site, where you shop and pay there; Naija Hub is not part of that sale. Savings accounts, cards, gift cards and sending money abroad need a licensed bank or wallet, so Naija Hub does not offer them. Ajo contributions go straight to that round’s collector; Naija Hub never holds the pot.</p>
     </div>
   );
 }
