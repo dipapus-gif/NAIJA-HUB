@@ -8,7 +8,7 @@ type Plan = { code: string; name: string; amount: number };
 const f = (n: number) => "₦" + n.toLocaleString("en-NG", { maximumFractionDigits: 2 });
 const LISTS: Record<BillKind, Record<string, string>> = { airtime: AIRTIME, data: DATA, electricity: DISCOS, tv: TV, internet: INTERNET, exams: EDU };
 /** Provider site icons (loaded from Google's icon service). Only providers whose official domain is well known; others show no icon. */
-const DOMAINS: Record<string, string> = { mtn: "mtn.ng", "mtn-data": "mtn.ng", airtel: "airtel.com.ng", "airtel-data": "airtel.com.ng", dstv: "dstv.com", gotv: "gotvafrica.com", startimes: "startimestv.com" };
+const DOMAINS: Record<string, string> = { mtn: "mtn.ng", "mtn-data": "mtn.ng", airtel: "airtel.com.ng", "airtel-data": "airtel.com.ng", dstv: "dstv.com", gotv: "gotvafrica.com", startimes: "startimestv.com", glo: "gloworld.com", "glo-data": "gloworld.com", etisalat: "9mobile.com.ng", "etisalat-data": "9mobile.com.ng", spectranet: "spectranet.com.ng", "smile-direct": "smile.com.ng" };
 const TITLE: Record<BillKind, string> = { airtime: "Airtime", data: "Data", electricity: "Electricity", tv: "TV subscription", internet: "Internet", exams: "School & exam fees" };
 
 function BrandIcon({ domain }: { domain: string }) {
