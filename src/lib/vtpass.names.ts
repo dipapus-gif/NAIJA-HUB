@@ -9,7 +9,8 @@ export const DISCOS: Record<string, string> = {
 
 export const TV: Record<string, string> = { dstv: "DStv", gotv: "GOtv", startimes: "StarTimes" };
 export const INTERNET: Record<string, string> = { spectranet: "Spectranet", "smile-direct": "Smile" };
+export const EDU: Record<string, string> = { jamb: "JAMB (UTME / Direct Entry PIN)", waec: "WAEC result checker PIN", "waec-registration": "WAEC registration PIN (private candidates)" };
 /** Every service sold as a plan picked from a list (data bundles, TV bouquets, internet plans). */
-export const PLANS: Record<string, string> = { ...DATA, ...TV, ...INTERNET };
+export const PLANS: Record<string, string> = { ...DATA, ...TV, ...INTERNET, ...EDU };
 /** Services where the customer's smartcard or account must be checked before paying. */
-export const VERIFIABLE = new Set(["dstv", "gotv", "startimes", "smile-direct"]);
+export const VERIFIABLE = new Set(["dstv", "gotv", "startimes", "smile-direct", "jamb"]);

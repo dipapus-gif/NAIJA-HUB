@@ -13,7 +13,7 @@ const SECTIONS: { title: string; tiles: Tile[] }[] = [
     { id: "electricity", label: "Electricity", Icon: Zap, kind: "electricity" },
     { id: "tv", label: "TV", Icon: Tv, kind: "tv" },
     { id: "internet", label: "Internet", Icon: Globe, kind: "internet" },
-    { id: "school", label: "School & exam fees", Icon: GraduationCap, soon: true },
+    { id: "school", label: "School & exam fees", Icon: GraduationCap, kind: "exams" },
     { id: "gov", label: "Government", Icon: Landmark, soon: true },
   ] },
   { title: "Pay people & businesses", tiles: [

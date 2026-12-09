@@ -52,6 +52,7 @@ export async function ensurePayTables() {
   await db.execute(sql`ALTER TABLE pay_orders ADD COLUMN IF NOT EXISTS target TEXT`);
   await db.execute(sql`ALTER TABLE pay_orders ADD COLUMN IF NOT EXISTS variation TEXT`);
   await db.execute(sql`ALTER TABLE pay_orders ADD COLUMN IF NOT EXISTS token TEXT`);
+  await db.execute(sql`ALTER TABLE pay_orders ADD COLUMN IF NOT EXISTS contact_phone TEXT`);
   ready = true;
 }
 

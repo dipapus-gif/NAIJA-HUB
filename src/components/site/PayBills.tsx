@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AIRTIME, DATA, DISCOS, INTERNET, TV, VERIFIABLE } from "@/lib/vtpass.names";
+import { AIRTIME, DATA, DISCOS, EDU, INTERNET, TV, VERIFIABLE } from "@/lib/vtpass.names";
 
-export type BillKind = "airtime" | "data" | "electricity" | "tv" | "internet";
+export type BillKind = "airtime" | "data" | "electricity" | "tv" | "internet" | "exams";
 type Plan = { code: string; name: string; amount: number };
 const f = (n: number) => "₦" + n.toLocaleString("en-NG", { maximumFractionDigits: 2 });
-const LISTS: Record<BillKind, Record<string, string>> = { airtime: AIRTIME, data: DATA, electricity: DISCOS, tv: TV, internet: INTERNET };
-const TITLE: Record<BillKind, string> = { airtime: "Airtime", data: "Data", electricity: "Electricity", tv: "TV subscription", internet: "Internet" };
+const LISTS: Record<BillKind, Record<string, string>> = { airtime: AIRTIME, data: DATA, electricity: DISCOS, tv: TV, internet: INTERNET, exams: EDU };
+const TITLE: Record<BillKind, string> = { airtime: "Airtime", data: "Data", electricity: "Electricity", tv: "TV subscription", internet: "Internet", exams: "School & exam fees" };
 
 export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind: BillKind; percent: number; minNaira: number; maxNaira: number; enabled: boolean }) {
   const list = LISTS[kind];
@@ -18,11 +18,12 @@ export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind:
   const [plans, setPlans] = useState<Plan[]>([]);
   const [plan, setPlan] = useState("");
   const [holder, setHolder] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const picksPlan = kind === "data" || kind === "tv" || kind === "internet";
+  const picksPlan = kind === "data" || kind === "tv" || kind === "internet" || kind === "exams";
   const needsCheck = kind === "electricity" || VERIFIABLE.has(service);
   useEffect(() => { setService(Object.keys(LISTS[kind])[0]); setTarget(""); setAmount(""); setHolder(""); setMsg(""); }, [kind]);
   useEffect(() => {
@@ -34,7 +35,7 @@ export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind:
   const base = picksPlan ? plans.find((p) => p.code === plan)?.amount ?? 0 : Number(amount);
   const valid = Number.isFinite(base) && base > 0;
   const fee = valid ? Math.min(maxNaira, Math.max(minNaira, Math.round(base * percent) / 100)) : 0;
-  const targetLabel = kind === "electricity" ? "Meter number" : kind === "tv" ? "Smartcard / IUC number" : service === "smile-direct" ? "Smile account number" : "Phone number";
+  const targetLabel = kind === "electricity" ? "Meter number" : kind === "tv" ? "Smartcard / IUC number" : service === "smile-direct" ? "Smile account number" : service === "jamb" ? "JAMB profile ID" : "Phone number";
 
   async function verify() {
     setHolder(""); setMsg("Checking…");
@@ -45,7 +46,7 @@ export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind:
   async function pay() {
     setBusy(true); setMsg("");
     try {
-      const r = await fetch("/api/pay/bills", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ service, target, email, amount: Number(amount), variation: picksPlan ? plan : kind === "electricity" ? type : "" }) });
+      const r = await fetch("/api/pay/bills", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ service, target, phone, email, amount: Number(amount), variation: picksPlan ? plan : kind === "electricity" ? type : "" }) });
       const j = (await r.json()) as { ok: boolean; url?: string; error?: string };
       if (j.ok && j.url) { window.location.href = j.url; return; }
       setMsg(j.error ?? "Could not start the payment.");
@@ -59,7 +60,7 @@ export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind:
       <h2 className="font-bold">{TITLE[kind]}</h2>
       {!enabled && <p className="mt-2 text-sm text-amber-400">Not switched on yet.</p>}
       <div className="mt-3 space-y-3">
-        <label className="block text-sm">{kind === "electricity" ? "Distribution company" : kind === "tv" || kind === "internet" ? "Provider" : "Network"}
+        <label className="block text-sm">{kind === "electricity" ? "Distribution company" : kind === "tv" || kind === "internet" || kind === "exams" ? (kind === "exams" ? "Exam" : "Provider") : "Network"}
           <select className={inp} value={service} onChange={(e) => setService(e.target.value)}>{Object.entries(list).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         </label>
         {kind === "electricity" && (
@@ -70,6 +71,7 @@ export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind:
         <label className="block text-sm">{targetLabel}
           <input className={inp} inputMode="numeric" value={target} onChange={(e) => { setTarget(e.target.value); setHolder(""); }} />
         </label>
+        {service === "jamb" && <label className="block text-sm">Candidate's phone number<input className={inp} inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>}
         {needsCheck && (
           <div className="text-sm">
             <button type="button" onClick={verify} disabled={!enabled || target.length < 6} className="rounded-lg border border-emerald-600 px-3 py-1.5 font-bold disabled:opacity-40 cursor-pointer">Check name on account</button>
@@ -93,7 +95,7 @@ export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind:
         </dl>
       )}
       {msg && <p className="mt-3 text-sm text-red-400">{msg}</p>}
-      <button type="button" disabled={!enabled || !valid || !email || !target || busy || (needsCheck && !holder)} onClick={pay} className="mt-4 w-full rounded-lg bg-amber-400 text-stone-950 font-bold py-3 disabled:opacity-40 cursor-pointer">{busy ? "Starting…" : "Pay with Paystack"}</button>
+      <button type="button" disabled={!enabled || !valid || !email || !target || (service === "jamb" && !phone) || busy || (needsCheck && !holder)} onClick={pay} className="mt-4 w-full rounded-lg bg-amber-400 text-stone-950 font-bold py-3 disabled:opacity-40 cursor-pointer">{busy ? "Starting…" : "Pay with Paystack"}</button>
     </div>
   );
 }

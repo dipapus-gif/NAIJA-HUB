@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { calcFeeKobo, ensurePayTables, newReference, paystack, paystackConfigured } from "@/lib/pay";
-import { AIRTIME, DATA, DISCOS, getVariations, PLANS, VERIFIABLE, verifyMeter, vtConfigured } from "@/lib/vtpass";
+import { AIRTIME, DATA, DISCOS, getVariations, EDU, PLANS, VERIFIABLE, verifyMeter, vtConfigured } from "@/lib/vtpass";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -25,23 +25,26 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   if (!paystackConfigured() || !vtConfigured()) return NextResponse.json({ ok: false, error: "Bills are not switched on yet." }, { status: 503 });
-  let b: { service?: unknown; target?: unknown; variation?: unknown; amount?: unknown; email?: unknown };
+  let b: { phone?: unknown; service?: unknown; target?: unknown; variation?: unknown; amount?: unknown; email?: unknown };
   try { b = await req.json(); } catch { return NextResponse.json({ ok: false, error: "Bad request" }, { status: 400 }); }
   const service = typeof b.service === "string" ? b.service : "";
   const target = typeof b.target === "string" ? b.target.replace(/\s/g, "") : "";
+  const phone = typeof b.phone === "string" ? b.phone.replace(/\s/g, "") : "";
   const variation = typeof b.variation === "string" ? b.variation : "";
   const email = typeof b.email === "string" ? b.email.trim().toLowerCase() : "";
   if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email)) return NextResponse.json({ ok: false, error: "Enter a valid email" }, { status: 400 });
 
   let amountNaira: number;
   let variationCode: string | null = null;
-  if ((service in AIRTIME || service in DATA) && !/^0[789][01]\d{8}$/.test(target)) return NextResponse.json({ ok: false, error: "Enter an 11-digit Nigerian phone number" }, { status: 400 });
+  const PHONE_RE = /^0[789][01]\d{8}$/;
+  if ((service in AIRTIME || service in DATA || service === "waec" || service === "waec-registration") && !PHONE_RE.test(target)) return NextResponse.json({ ok: false, error: "Enter an 11-digit Nigerian phone number" }, { status: 400 });
   if (service in AIRTIME) {
     amountNaira = Number(b.amount);
     if (!Number.isFinite(amountNaira) || amountNaira < RANGE.airtime[0] || amountNaira > RANGE.airtime[1]) return NextResponse.json({ ok: false, error: `Airtime is ₦${RANGE.airtime[0]} to ₦${RANGE.airtime[1].toLocaleString("en-NG")}` }, { status: 400 });
   } else if (service in PLANS) {
     // Price comes from VTpass, never from the browser.
-    if (!(service in DATA) && !/^\d{6,20}$/.test(target) && !(service === "spectranet" && /^0[789][01]\d{8}$/.test(target))) return NextResponse.json({ ok: false, error: "Check the smartcard, account or phone number" }, { status: 400 });
+    if (service === "jamb" && !PHONE_RE.test(phone)) return NextResponse.json({ ok: false, error: "Enter the candidate's 11-digit phone number" }, { status: 400 });
+    if (!(service in DATA) && !(service in EDU && service !== "jamb") && !/^\d{6,20}$/.test(target) && !(service === "spectranet" && /^0[789][01]\d{8}$/.test(target))) return NextResponse.json({ ok: false, error: "Check the smartcard, account or phone number" }, { status: 400 });
     const plan = (await getVariations(service))?.find((p) => p.code === variation);
     if (!plan) return NextResponse.json({ ok: false, error: "Pick a plan" }, { status: 400 });
     if (VERIFIABLE.has(service) && !(await verifyMeter(service, target, ""))?.ok) return NextResponse.json({ ok: false, error: "Could not verify that smartcard or account number" }, { status: 400 });
@@ -60,7 +63,7 @@ export async function POST(req: Request) {
   const feeKobo = calcFeeKobo(amountKobo);
   const totalKobo = amountKobo + feeKobo;
   const reference = newReference();
-  await db.execute(sql`INSERT INTO pay_orders (reference, kind, service, target, variation, payer_email, amount_kobo, fee_kobo, total_kobo) VALUES (${reference}, 'bills', ${service}, ${target}, ${variationCode}, ${email}, ${amountKobo}, ${feeKobo}, ${totalKobo})`);
+  await db.execute(sql`INSERT INTO pay_orders (reference, kind, service, target, contact_phone, variation, payer_email, amount_kobo, fee_kobo, total_kobo) VALUES (${reference}, 'bills', ${service}, ${target}, ${service === "jamb" ? phone : null}, ${variationCode}, ${email}, ${amountKobo}, ${feeKobo}, ${totalKobo})`);
   const origin = new URL(req.url).origin;
   const r = await paystack<{ authorization_url: string }>("/transaction/initialize", {
     method: "POST",

@@ -9,8 +9,8 @@ import { ensurePayTables } from "@/lib/pay";
 export const vtConfigured = () => !!(process.env.VTPASS_API_KEY && process.env.VTPASS_PUBLIC_KEY && process.env.VTPASS_SECRET_KEY);
 const base = () => (process.env.VTPASS_BASE_URL ?? "https://sandbox.vtpass.com/api").replace(/\/$/, "");
 
-import { AIRTIME, DATA, DISCOS, INTERNET, PLANS, TV, VERIFIABLE } from "@/lib/vtpass.names";
-export { AIRTIME, DATA, DISCOS, INTERNET, PLANS, TV, VERIFIABLE };
+import { AIRTIME, DATA, DISCOS, EDU, INTERNET, PLANS, TV, VERIFIABLE } from "@/lib/vtpass.names";
+export { AIRTIME, DATA, DISCOS, EDU, INTERNET, PLANS, TV, VERIFIABLE };
 
 type VtRes = { code?: string; response_description?: string; content?: { transactions?: { status?: string; transactionId?: string }; Customer_Name?: string; error?: string; varations?: unknown; variations?: unknown }; purchased_code?: string; token?: string; Token?: string };
 
@@ -69,11 +69,11 @@ export async function fulfil(reference: string) {
   const claimed = await db.execute(sql`
     UPDATE pay_orders SET fulfil_status='vending', request_id=${lagosStamp() + reference}
     WHERE reference=${reference} AND status='paid' AND kind='bills' AND fulfil_status='none'
-    RETURNING service, target, variation, amount_kobo, request_id`);
-  const o = claimed.rows[0] as { service: string; target: string; variation: string | null; amount_kobo: string; request_id: string } | undefined;
+    RETURNING service, target, variation, amount_kobo, request_id, contact_phone`);
+  const o = claimed.rows[0] as { service: string; target: string; variation: string | null; amount_kobo: string; request_id: string; contact_phone: string | null } | undefined;
   if (!o) return;
   const amount = Number(o.amount_kobo) / 100;
-  const body: Record<string, string | number> = { request_id: o.request_id, serviceID: o.service, amount, phone: process.env.VTPASS_CONTACT_PHONE && !(o.service in AIRTIME || o.service in DATA) ? process.env.VTPASS_CONTACT_PHONE : o.target, billersCode: o.target };
+  const body: Record<string, string | number> = { request_id: o.request_id, serviceID: o.service, amount, phone: o.contact_phone ?? (process.env.VTPASS_CONTACT_PHONE && !(o.service in AIRTIME || o.service in DATA || o.service in EDU) ? process.env.VTPASS_CONTACT_PHONE : o.target), billersCode: o.target };
   if (o.service in PLANS) body.variation_code = o.variation ?? "";
   if (o.service === "dstv" || o.service === "gotv") body.subscription_type = "change";
   if (o.service in DISCOS) body.variation_code = o.variation ?? "prepaid";
