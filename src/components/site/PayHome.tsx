@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Bus, CreditCard, ShoppingBag, Utensils, Tag, Package, Zap, Smartphone, Wifi, Tv, Globe, Store, Users, Plane, Home, GraduationCap, Landmark, Send, type LucideIcon } from "lucide-react";
 import { PayBills, type BillKind } from "@/components/site/PayBills";
 
-type Tile = { id: string; label: string; Icon: LucideIcon; kind?: BillKind; href?: string; ext?: string; soon?: boolean; note?: string };
+type Tile = { logo?: string; id: string; label: string; Icon: LucideIcon; kind?: BillKind; href?: string; ext?: string; soon?: boolean; note?: string };
 const SECTIONS: { title: string; tiles: Tile[] }[] = [
   { title: "Bills payment", tiles: [
     { id: "airtime", label: "Airtime", Icon: Smartphone, kind: "airtime" },
@@ -17,19 +17,19 @@ const SECTIONS: { title: string; tiles: Tile[] }[] = [
     { id: "gov", label: "Government", Icon: Landmark, soon: true },
   ] },
   { title: "Transport", tiles: [
-    { id: "gigm", label: "GIG Mobility", Icon: Bus, ext: "https://gigm.com", note: "Opens their booking site" },
-    { id: "lcc", label: "Lekki toll (LCC)", Icon: Bus, ext: "https://www.lcc.com.ng", note: "Opens their top-up page" },
+    { id: "gigm", label: "GIG Mobility", Icon: Bus, ext: "https://gigm.com", logo: "gigm.com", note: "Opens their booking site" },
+    { id: "lcc", label: "Lekki toll (LCC)", Icon: Bus, ext: "https://www.lcc.com.ng", logo: "lcc.com.ng", note: "Opens their top-up page" },
     { id: "chisco", label: "Chisco", Icon: Bus, soon: true },
     { id: "abc", label: "ABC Transport", Icon: Bus, soon: true },
     { id: "otherbus", label: "Other bus lines", Icon: Bus, soon: true },
   ] },
   { title: "Shopping & food", tiles: [
-    { id: "temu", label: "Temu", Icon: ShoppingBag, ext: "https://www.temu.com", note: "Opens the store" },
-    { id: "ali", label: "AliExpress", Icon: Package, ext: "https://www.aliexpress.com", note: "Opens the store" },
-    { id: "jumia", label: "Jumia", Icon: ShoppingBag, ext: "https://www.jumia.com.ng", note: "Opens the store" },
-    { id: "konga", label: "Konga", Icon: ShoppingBag, ext: "https://www.konga.com", note: "Opens the store" },
-    { id: "jiji", label: "Jiji", Icon: Tag, ext: "https://jiji.ng", note: "Opens the site" },
-    { id: "chow", label: "Chowdeck", Icon: Utensils, ext: "https://chowdeck.com", note: "Opens the site" },
+    { id: "temu", label: "Temu", Icon: ShoppingBag, ext: "https://www.temu.com", logo: "temu.com", note: "Opens the store" },
+    { id: "ali", label: "AliExpress", Icon: Package, ext: "https://www.aliexpress.com", logo: "aliexpress.com", note: "Opens the store" },
+    { id: "jumia", label: "Jumia", Icon: ShoppingBag, ext: "https://www.jumia.com.ng", logo: "jumia.com.ng", note: "Opens the store" },
+    { id: "konga", label: "Konga", Icon: ShoppingBag, ext: "https://www.konga.com", logo: "konga.com", note: "Opens the store" },
+    { id: "jiji", label: "Jiji", Icon: Tag, ext: "https://jiji.ng", logo: "jiji.ng", note: "Opens the site" },
+    { id: "chow", label: "Chowdeck", Icon: Utensils, ext: "https://chowdeck.com", logo: "chowdeck.com", note: "Opens the site" },
     { id: "gift", label: "Gift cards", Icon: Tag, soon: true },
   ] },
   { title: "Cards", tiles: [
@@ -47,6 +47,14 @@ const SECTIONS: { title: string; tiles: Tile[] }[] = [
   ] },
 ];
 
+/** The store's own site icon, loaded when the page opens (via Google's favicon service). Falls back to a plain icon if it cannot load. */
+function Mark({ domain, Icon }: { domain?: string; Icon: LucideIcon }) {
+  const [bad, setBad] = useState(false);
+  if (!domain || bad) return <Icon className="w-6 h-6" aria-hidden />;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`} alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} className="w-7 h-7 rounded-md bg-white p-0.5" />;
+}
+
 export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent: number; minNaira: number; maxNaira: number; billsEnabled: boolean }) {
   const [kind, setKind] = useState<BillKind>("airtime");
   const [code, setCode] = useState("");
@@ -63,8 +71,8 @@ export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent
         <section key={sec.title} className="mt-6">
           <h2 className="font-bold text-sm uppercase tracking-wide opacity-70">{sec.title}</h2>
           <div className="mt-2 grid grid-cols-3 sm:grid-cols-4 gap-2">
-            {sec.tiles.map(({ id, label, Icon, kind: k, href, ext, soon, note }) => {
-              const inner = <><Icon className="w-6 h-6" aria-hidden /><span>{label}</span>{soon && <span className="text-[10px] font-normal opacity-70">Coming soon</span>}{note && <span className="text-[10px] font-normal opacity-70">{note}</span>}</>;
+            {sec.tiles.map(({ id, label, Icon, kind: k, href, ext, logo, soon, note }) => {
+              const inner = <><Mark domain={logo} Icon={Icon} /><span>{label}</span>{soon && <span className="text-[10px] font-normal opacity-70">Coming soon</span>}{note && <span className="text-[10px] font-normal opacity-70">{note}</span>}</>;
               if (soon) return <div key={id} className={`${tileCls} border-emerald-900/30 opacity-50`} aria-disabled>{inner}</div>;
               if (k) return <button key={id} type="button" onClick={() => { setKind(k); document.getElementById("pay-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`${tileCls} cursor-pointer ${kind === k ? "border-amber-400 bg-amber-400/10" : "border-emerald-800/60 hover:border-amber-400"}`}>{inner}</button>;
               if (ext) return <a key={id} href={ext} target="_blank" rel="noopener noreferrer" className={`${tileCls} border-emerald-800/60 hover:border-amber-400`}>{inner}</a>;

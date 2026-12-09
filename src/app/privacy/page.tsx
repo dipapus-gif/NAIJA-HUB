@@ -22,6 +22,8 @@ export default function PrivacyPage() {
 
       <p><b>Payments.</b> When you pay, we store your email, the amount, our fee, the service (and the phone or meter number for airtime, data or electricity), a payment reference and its status, and any electricity token. Your payment details are entered on Paystack and never reach us. Paystack and VTpass receive what they need to take the payment and deliver the service. We keep payment records for as long as the law requires for accounting.</p>
 
+      <p><b>Store icons.</b> The Pay page shows each store’s own small site icon, loaded from Google’s icon service. Google receives your IP address and the store’s domain when the page loads.</p>
+
       <h2>2. Data that stays on your device</h2>
       <p>Bills, local Ajo/Esusu notes, saved beneficiaries, blocklists, personal prices, light history and all Toolkit records are stored in your device’s local storage. We do not receive them, and clearing your browser data deletes them.</p>
 
