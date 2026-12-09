@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CreditCard, ShoppingBag, Utensils, Tag, Package, Zap, Smartphone, Wifi, Tv, Globe, Store, Users, Plane, Home, GraduationCap, Landmark, Send, type LucideIcon } from "lucide-react";
+import { Bus, CreditCard, ShoppingBag, Utensils, Tag, Package, Zap, Smartphone, Wifi, Tv, Globe, Store, Users, Plane, Home, GraduationCap, Landmark, Send, type LucideIcon } from "lucide-react";
 import { PayBills, type BillKind } from "@/components/site/PayBills";
 
 type Tile = { id: string; label: string; Icon: LucideIcon; kind?: BillKind; href?: string; ext?: string; soon?: boolean; note?: string };
@@ -15,6 +15,13 @@ const SECTIONS: { title: string; tiles: Tile[] }[] = [
     { id: "internet", label: "Internet", Icon: Globe, kind: "internet" },
     { id: "school", label: "School & exam fees", Icon: GraduationCap, kind: "exams" },
     { id: "gov", label: "Government", Icon: Landmark, soon: true },
+  ] },
+  { title: "Transport", tiles: [
+    { id: "gigm", label: "GIG Mobility", Icon: Bus, ext: "https://gigm.com", note: "Opens their booking site" },
+    { id: "lcc", label: "Lekki toll (LCC)", Icon: Bus, ext: "https://www.lcc.com.ng", note: "Opens their top-up page" },
+    { id: "chisco", label: "Chisco", Icon: Bus, soon: true },
+    { id: "abc", label: "ABC Transport", Icon: Bus, soon: true },
+    { id: "otherbus", label: "Other bus lines", Icon: Bus, soon: true },
   ] },
   { title: "Shopping & food", tiles: [
     { id: "temu", label: "Temu", Icon: ShoppingBag, ext: "https://www.temu.com", note: "Opens the store" },
