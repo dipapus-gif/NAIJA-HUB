@@ -186,6 +186,8 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
                 <video
                   ref={(el) => {
                     videos.current[i] = el;
+                    // React renders `muted` as a property, not an attribute; iPhones only autoplay if the attribute is really there.
+                    if (el) { el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); el.setAttribute("webkit-playsinline", ""); }
                   }}
                   muted
                   loop
@@ -194,12 +196,12 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
                   autoPlay={i === cur && playing}
                   preload={near ? "auto" : "none"}
                   poster={c.poster}
-                  onCanPlay={() => setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v))))}
+                  onCanPlay={() => { if (i === cur && playing) videos.current[i]?.play().catch(() => {}); setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v)))); }}
                   onLoadedData={() => { if (i === cur && playing) videos.current[i]?.play().catch(() => {}); setReady((r) => (r[i] ? r : r.map((v, k) => (k === i ? true : v)))); }}
                   className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
-                  style={{ opacity: ready[i] ? 1 : 0 }}
+                  style={{ opacity: ready[i] || i === cur ? 1 : 0 }}
                 >
-                  {(small ? [c.local, ...videoSources(c.video, { small })] : [...videoSources(c.video, { small }), c.local]).map((src) => (
+                  {[c.local, ...videoSources(c.video, { small })].map((src) => (
                     <source key={src} src={src} type="video/mp4" />
                   ))}
                 </video>
