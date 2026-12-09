@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AjoLogo } from "@/components/ajo/AjoLogo";
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, ArrowLeft, Check, Copy, Loader2, Plus, Users, X } from "lucide-react";
 import { Card, Field, btnCls, ghostBtn, inputCls, naira } from "@/components/tools/kit";
@@ -61,7 +62,7 @@ export function AjoCircles() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-display font-bold text-3xl text-white flex items-center gap-2"><Users className="w-7 h-7 text-amber-300" /> Ajo circles</h1>
+        <h1 className="font-display font-bold text-3xl text-white flex items-center gap-2"><AjoLogo size={36} /> Ajo circles</h1>
         <p className="text-sm text-emerald-100/80 mt-1">One central pool account. Everybody pays in, the app tracks who has paid, and it shows whose turn it is to collect.</p>
       </div>
       <PoolNotice />

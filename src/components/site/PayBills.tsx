@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BrandIcon, Initials } from "@/components/site/BrandIcon";
 import { AIRTIME, DATA, DISCOS, EDU, INTERNET, TV, VERIFIABLE } from "@/lib/vtpass.names";
 
 export type BillKind = "airtime" | "data" | "electricity" | "tv" | "internet" | "exams";
@@ -8,15 +9,9 @@ type Plan = { code: string; name: string; amount: number };
 const f = (n: number) => "₦" + n.toLocaleString("en-NG", { maximumFractionDigits: 2 });
 const LISTS: Record<BillKind, Record<string, string>> = { airtime: AIRTIME, data: DATA, electricity: DISCOS, tv: TV, internet: INTERNET, exams: EDU };
 /** Provider site icons (loaded from Google's icon service). Only providers whose official domain is well known; others show no icon. */
-const DOMAINS: Record<string, string> = { mtn: "mtn.ng", "mtn-data": "mtn.ng", airtel: "airtel.com.ng", "airtel-data": "airtel.com.ng", dstv: "dstv.com", gotv: "gotvafrica.com", startimes: "startimestv.com", glo: "gloworld.com", "glo-data": "gloworld.com", etisalat: "9mobile.com.ng", "etisalat-data": "9mobile.com.ng", spectranet: "spectranet.com.ng", "smile-direct": "smile.com.ng" };
+const MTN = ["mtnonline.com", "mtn.ng", "mtn.com"], AIRTEL = ["airtel.com.ng", "airtel.africa"], GLO = ["gloworld.com", "glo.com.ng"], NINE = ["9mobile.com.ng"];
+const DOMAINS: Record<string, string[]> = { mtn: MTN, "mtn-data": MTN, airtel: AIRTEL, "airtel-data": AIRTEL, glo: GLO, "glo-data": GLO, etisalat: NINE, "etisalat-data": NINE, dstv: ["dstv.com"], gotv: ["gotvafrica.com", "dstv.com"], startimes: ["startimestv.com"], spectranet: ["spectranet.com.ng"], "smile-direct": ["smile.com.ng"] };
 const TITLE: Record<BillKind, string> = { airtime: "Airtime", data: "Data", electricity: "Electricity", tv: "TV subscription", internet: "Internet", exams: "School & exam fees" };
-
-function BrandIcon({ domain }: { domain: string }) {
-  const [bad, setBad] = useState(false);
-  if (bad) return null;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`} alt="" width={28} height={28} referrerPolicy="no-referrer" onError={() => setBad(true)} className="w-7 h-7 rounded-md bg-white p-0.5 shrink-0" />;
-}
 
 export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind: BillKind; percent: number; minNaira: number; maxNaira: number; enabled: boolean }) {
   const list = LISTS[kind];
@@ -71,7 +66,7 @@ export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind:
       <div className="mt-3 space-y-3">
         <label className="block text-sm">{kind === "electricity" ? "Distribution company" : kind === "tv" || kind === "internet" || kind === "exams" ? (kind === "exams" ? "Exam" : "Provider") : "Network"}
           <span className="flex items-center gap-2">
-            {DOMAINS[service] && <BrandIcon key={service} domain={DOMAINS[service]} />}
+            {DOMAINS[service] && <BrandIcon key={service} domains={DOMAINS[service]} fallback={<Initials text={list[service] ?? service} />} />}
             <select className={inp} value={service} onChange={(e) => setService(e.target.value)}>{Object.entries(list).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
           </span>
         </label>

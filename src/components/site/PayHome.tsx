@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Bus, CreditCard, ShoppingBag, Utensils, Tag, Package, Zap, Smartphone, Wifi, Tv, Globe, Store, Users, Plane, Home, GraduationCap, Landmark, Send, type LucideIcon } from "lucide-react";
+import { AjoLogo } from "@/components/ajo/AjoLogo";
+import { BrandIcon } from "@/components/site/BrandIcon";
 import { PayBills, type BillKind } from "@/components/site/PayBills";
 
-type Tile = { logo?: string; id: string; label: string; Icon: LucideIcon; kind?: BillKind; href?: string; ext?: string; soon?: boolean; note?: string };
+type Tile = { own?: boolean; logo?: string; id: string; label: string; Icon: LucideIcon; kind?: BillKind; href?: string; ext?: string; soon?: boolean; note?: string };
 const SECTIONS: { title: string; tiles: Tile[] }[] = [
   { title: "Bills payment", tiles: [
     { id: "airtime", label: "Airtime", Icon: Smartphone, kind: "airtime" },
@@ -38,7 +40,7 @@ const SECTIONS: { title: string; tiles: Tile[] }[] = [
   ] },
   { title: "Pay people & businesses", tiles: [
     { id: "biz", label: "Pay a business", Icon: Store, href: "#biz" },
-    { id: "ajo", label: "Ajo circle", Icon: Users, href: "/ajo" },
+    { id: "ajo", label: "Ajo circle", Icon: Users, href: "/ajo", own: true },
     { id: "remit", label: "Send money abroad", Icon: Send, soon: true },
   ] },
   { title: "Travel & home", tiles: [
@@ -47,12 +49,9 @@ const SECTIONS: { title: string; tiles: Tile[] }[] = [
   ] },
 ];
 
-/** The store's own site icon, loaded when the page opens (via Google's favicon service). Falls back to a plain icon if it cannot load. */
 function Mark({ domain, Icon }: { domain?: string; Icon: LucideIcon }) {
-  const [bad, setBad] = useState(false);
-  if (!domain || bad) return <Icon className="w-6 h-6" aria-hidden />;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`} alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} className="w-7 h-7 rounded-md bg-white p-0.5" />;
+  const plain = <Icon className="w-6 h-6" aria-hidden />;
+  return domain ? <BrandIcon domains={[domain]} fallback={plain} /> : plain;
 }
 
 export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent: number; minNaira: number; maxNaira: number; billsEnabled: boolean }) {
@@ -71,8 +70,8 @@ export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent
         <section key={sec.title} className="mt-6">
           <h2 className="font-bold text-sm uppercase tracking-wide opacity-70">{sec.title}</h2>
           <div className="mt-2 grid grid-cols-3 sm:grid-cols-4 gap-2">
-            {sec.tiles.map(({ id, label, Icon, kind: k, href, ext, logo, soon, note }) => {
-              const inner = <><Mark domain={logo} Icon={Icon} /><span>{label}</span>{soon && <span className="text-[10px] font-normal opacity-70">Coming soon</span>}{note && <span className="text-[10px] font-normal opacity-70">{note}</span>}</>;
+            {sec.tiles.map(({ id, label, Icon, kind: k, href, ext, logo, own, soon, note }) => {
+              const inner = <>{own ? <AjoLogo size={28} /> : <Mark domain={logo} Icon={Icon} />}<span>{label}</span>{soon && <span className="text-[10px] font-normal opacity-70">Coming soon</span>}{note && <span className="text-[10px] font-normal opacity-70">{note}</span>}</>;
               if (soon) return <div key={id} className={`${tileCls} border-emerald-900/30 opacity-50`} aria-disabled>{inner}</div>;
               if (k) return <button key={id} type="button" onClick={() => { setKind(k); document.getElementById("pay-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`${tileCls} cursor-pointer ${kind === k ? "border-amber-400 bg-amber-400/10" : "border-emerald-800/60 hover:border-amber-400"}`}>{inner}</button>;
               if (ext) return <a key={id} href={ext} target="_blank" rel="noopener noreferrer" className={`${tileCls} border-emerald-800/60 hover:border-amber-400`}>{inner}</a>;

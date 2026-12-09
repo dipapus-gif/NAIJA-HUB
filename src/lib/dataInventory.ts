@@ -41,7 +41,7 @@ export const PROCESSORS = [
   { name: "Google Maps (apartment finder)", role: "Shows the map and nearby places when you open the apartment finder", region: "Set by the provider" },
   { name: "Paystack (payments)", role: "Takes card, bank-transfer and USSD payments and pays businesses; sends signed webhook notices", region: "Set by the provider" },
   { name: "VTpass (bills)", role: "Delivers airtime, data and electricity; receives phone or meter number and amount", region: "Set by the provider" },
-  { name: "Google (store icons on the Pay page)", role: "Serves the small site icons shown on shopping and transport tiles; receives your IP address and the store domain when the page loads", region: "Set by the provider" },
+  { name: "Google and DuckDuckGo (site icons on the Pay page)", role: "Serve the small site icons shown on provider, shopping and transport items; receive your IP address and the company’s domain when the page loads", region: "Set by the provider" },
   { name: "Blockradar (payment gateway)", role: "Wallet and payment gateway; sends signed webhook notices for deposits and withdrawals", region: "Set by the provider" },
   { name: "Pexels", role: "Hosts background videos", region: "Global CDN" },
 ];
