@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ShoppingBag, Utensils, Tag, Package, Zap, Smartphone, Wifi, Tv, Globe, Store, Users, Plane, Home, GraduationCap, Landmark, Send, type LucideIcon } from "lucide-react";
+import { CreditCard, ShoppingBag, Utensils, Tag, Package, Zap, Smartphone, Wifi, Tv, Globe, Store, Users, Plane, Home, GraduationCap, Landmark, Send, type LucideIcon } from "lucide-react";
 import { PayBills, type BillKind } from "@/components/site/PayBills";
 
 type Tile = { id: string; label: string; Icon: LucideIcon; kind?: BillKind; href?: string; ext?: string; soon?: boolean; note?: string };
@@ -24,6 +24,10 @@ const SECTIONS: { title: string; tiles: Tile[] }[] = [
     { id: "jiji", label: "Jiji", Icon: Tag, ext: "https://jiji.ng", note: "Opens the site" },
     { id: "chow", label: "Chowdeck", Icon: Utensils, ext: "https://chowdeck.com", note: "Opens the site" },
     { id: "gift", label: "Gift cards", Icon: Tag, soon: true },
+  ] },
+  { title: "Cards", tiles: [
+    { id: "vcard", label: "Virtual card", Icon: CreditCard, soon: true },
+    { id: "pcard", label: "Physical card", Icon: CreditCard, soon: true },
   ] },
   { title: "Pay people & businesses", tiles: [
     { id: "biz", label: "Pay a business", Icon: Store, href: "#biz" },
@@ -73,7 +77,7 @@ export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent
           {ok ? <Link href={`/pay/b/${clean}`} className="rounded-lg bg-amber-400 text-stone-950 font-bold text-sm px-4 py-2">Go</Link> : <span className="rounded-lg bg-amber-400/40 text-stone-950 font-bold text-sm px-4 py-2">Go</span>}
         </div>
       </div>
-      <p className="mt-4 text-xs opacity-60">Shopping and food tiles open the store’s own site, where you shop and pay there; Naija Hub is not part of that sale. Savings accounts, cards, gift cards and sending money abroad need a licensed bank or wallet, so Naija Hub does not offer them. Ajo contributions go straight to that round’s collector; Naija Hub never holds the pot.</p>
+      <p className="mt-4 text-xs opacity-60">Shopping and food tiles open the store’s own site, where you shop and pay there; Naija Hub is not part of that sale. Cards (virtual and physical), savings accounts, gift cards and sending money abroad need a licensed bank or card issuer, so they are listed as coming soon and are not available yet. Ajo contributions go straight to that round’s collector; Naija Hub never holds the pot.</p>
     </div>
   );
 }
