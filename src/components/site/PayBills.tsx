@@ -7,7 +7,16 @@ export type BillKind = "airtime" | "data" | "electricity" | "tv" | "internet" | 
 type Plan = { code: string; name: string; amount: number };
 const f = (n: number) => "₦" + n.toLocaleString("en-NG", { maximumFractionDigits: 2 });
 const LISTS: Record<BillKind, Record<string, string>> = { airtime: AIRTIME, data: DATA, electricity: DISCOS, tv: TV, internet: INTERNET, exams: EDU };
+/** Provider site icons (loaded from Google's icon service). Only providers whose official domain is well known; others show no icon. */
+const DOMAINS: Record<string, string> = { mtn: "mtn.ng", "mtn-data": "mtn.ng", airtel: "airtel.com.ng", "airtel-data": "airtel.com.ng", dstv: "dstv.com", gotv: "gotvafrica.com", startimes: "startimestv.com" };
 const TITLE: Record<BillKind, string> = { airtime: "Airtime", data: "Data", electricity: "Electricity", tv: "TV subscription", internet: "Internet", exams: "School & exam fees" };
+
+function BrandIcon({ domain }: { domain: string }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`} alt="" width={28} height={28} referrerPolicy="no-referrer" onError={() => setBad(true)} className="w-7 h-7 rounded-md bg-white p-0.5 shrink-0" />;
+}
 
 export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind: BillKind; percent: number; minNaira: number; maxNaira: number; enabled: boolean }) {
   const list = LISTS[kind];
@@ -61,7 +70,10 @@ export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind:
       {!enabled && <p className="mt-2 text-sm text-amber-400">Not switched on yet.</p>}
       <div className="mt-3 space-y-3">
         <label className="block text-sm">{kind === "electricity" ? "Distribution company" : kind === "tv" || kind === "internet" || kind === "exams" ? (kind === "exams" ? "Exam" : "Provider") : "Network"}
-          <select className={inp} value={service} onChange={(e) => setService(e.target.value)}>{Object.entries(list).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+          <span className="flex items-center gap-2">
+            {DOMAINS[service] && <BrandIcon key={service} domain={DOMAINS[service]} />}
+            <select className={inp} value={service} onChange={(e) => setService(e.target.value)}>{Object.entries(list).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+          </span>
         </label>
         {kind === "electricity" && (
           <label className="block text-sm">Meter type
