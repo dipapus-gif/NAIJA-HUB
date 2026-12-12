@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NG_BANKS } from "@/lib/banks";
 import { AjoLogo } from "@/components/ajo/AjoLogo";
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, ArrowLeft, Check, Copy, Loader2, Plus, Users, X } from "lucide-react";
@@ -15,6 +16,21 @@ interface Circle {
   isOrganiser: boolean; myMemberId: number | null; collectorId: number | null;
   direct?: { enabled: boolean; collectorReady: boolean; collectorAccountName: string | null; feeNaira: number };
   members: Member[]; payments: Pay[]; payouts: { round: number; memberId: number; amount: number; reference: string }[];
+}
+
+function BankPick({ value, onChange, className }: { value: string; onChange: (v: string) => void; className: string }) {
+  const known = (NG_BANKS as readonly string[]).includes(value);
+  const [other, setOther] = useState(!!value && !known);
+  return (
+    <>
+      <select className={className} value={other ? "__other" : value} onChange={(e) => { if (e.target.value === "__other") { setOther(true); onChange(""); } else { setOther(false); onChange(e.target.value); } }}>
+        <option value="">Choose bank</option>
+        {NG_BANKS.map((b) => <option key={b} value={b}>{b}</option>)}
+        <option value="__other">Other (type it)</option>
+      </select>
+      {other && <input className={`${className} mt-2`} placeholder="Bank name" value={value} onChange={(e) => onChange(e.target.value)} />}
+    </>
+  );
 }
 
 async function api(method: "GET" | "POST", body?: unknown, query = "") {
@@ -91,7 +107,7 @@ export function AjoCircles() {
             <Field label="Circle name"><input className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
             <Field label="Each member pays (₦)"><input inputMode="numeric" className={inputCls} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
             <Field label="How often"><select className={inputCls} value={f.frequency} onChange={(e) => setF({ ...f, frequency: e.target.value })}><option>Monthly</option><option>Weekly</option></select></Field>
-            <Field label="Pool bank"><input className={inputCls} value={f.poolBank} onChange={(e) => setF({ ...f, poolBank: e.target.value })} /></Field>
+            <Field label="Pool bank"><BankPick className={inputCls} value={f.poolBank} onChange={(v) => setF({ ...f, poolBank: v })} /></Field>
             <Field label="Pool account no."><input inputMode="numeric" maxLength={10} className={inputCls} value={f.poolAcctNo} onChange={(e) => setF({ ...f, poolAcctNo: e.target.value })} /></Field>
             <Field label="Account name"><input className={inputCls} value={f.poolAcctName} onChange={(e) => setF({ ...f, poolAcctName: e.target.value })} /></Field>
           </div>
@@ -171,9 +187,21 @@ function Detail({ id, onBack }: { id: number; onBack: () => void }) {
       <PoolNotice />
       {msg && <p role="alert" className="text-sm rounded-lg bg-rose-50 border border-rose-200 text-rose-800 px-3 py-2">{msg}</p>}
 
-      <Card title="Central pool account">
-        <p className="text-sm"><b>{c.pool.accountName}</b> · {c.pool.bank} · <span className="font-mono">{c.pool.accountNo}</span> <button className="ml-1 text-xs underline cursor-pointer" onClick={() => copy(c.pool.accountNo)}>copy</button></p>
-        <p className="text-xs text-stone-500 mt-1">Before paying, confirm the account name with the organiser by phone or in person.</p>
+      <Card title="Central pool account — pay here">
+        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-sm space-y-1.5">
+          <div className="flex justify-between gap-2"><span className="text-stone-500">Bank</span><b>{c.pool.bank}</b></div>
+          <div className="flex justify-between gap-2"><span className="text-stone-500">Account name</span><b>{c.pool.accountName}</b></div>
+          <div className="flex justify-between gap-2 items-center"><span className="text-stone-500">Account number</span><span><b className="font-mono">{c.pool.accountNo}</b> <button className="ml-1 text-xs underline cursor-pointer" onClick={() => copy(c.pool.accountNo)}>copy</button></span></div>
+          <div className="flex justify-between gap-2 items-center"><span className="text-stone-500">Amount each round</span><b>{naira(c.amount)}</b></div>
+          <div className="flex justify-between gap-2 items-center"><span className="text-stone-500">Put this in the narration</span><span><b className="font-mono">AJO-{c.code}{c.myMemberId ? `-${c.myMemberId}` : ""}</b> <button className="ml-1 text-xs underline cursor-pointer" onClick={() => copy(`AJO-${c.code}${c.myMemberId ? `-${c.myMemberId}` : ""}`)}>copy</button></span></div>
+        </div>
+        <p className="text-xs text-stone-500 mt-2">Before your first payment, confirm the account name with the organiser by phone or in person. After you pay, tap “Tell the organiser I paid” below.</p>
+        <p className="text-xs text-stone-500 mt-1">This account belongs to the circle’s organiser, not Naija Hub. {copied ? "Copied." : ""}</p>
+      </Card>
+
+      <Card title="Naija Hub-held pool (automatic)">
+        <p className="text-sm"><b>Waiting for licences.</b> A pool held by Naija Hub itself, with automatic matching of every transfer and automatic payouts, needs the licences and approvals that Nigerian law requires for holding other people’s money. It is not switched on, and nothing you do in the app moves money to Naija Hub for this.</p>
+        <p className="text-xs text-stone-500 mt-1">Until then you can use the circle’s own pool account above, or pay in the app straight to each round’s collector.</p>
       </Card>
 
       {done ? (
@@ -243,7 +271,7 @@ function Detail({ id, onBack }: { id: number; onBack: () => void }) {
           )}
           <p className="text-xs text-stone-600 mb-2">Where you want the pot sent when it is your turn. Only the organiser can see it.</p>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Bank"><input className={inputCls} value={pa.bank} onChange={(e) => setPa({ ...pa, bank: e.target.value })} /></Field>
+            <Field label="Bank"><BankPick className={inputCls} value={pa.bank} onChange={(v) => setPa({ ...pa, bank: v })} /></Field>
             <Field label="Account number"><input inputMode="numeric" maxLength={10} className={inputCls} value={pa.acct} onChange={(e) => setPa({ ...pa, acct: e.target.value })} /></Field>
           </div>
           <button disabled={busy} className={`${btnCls} mt-3`} onClick={() => mine && act({ action: "setPayoutAccount", memberId: mine.id, ...pa })}>Save my payout account</button>
