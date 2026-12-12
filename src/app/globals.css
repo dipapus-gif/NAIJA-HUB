@@ -1,5 +1,32 @@
 @import "tailwindcss";
 
+/* Refined palette: champagne gold instead of bright yellow, deep bottle green instead of lime-leaning emerald.
+   Overriding Tailwind's scales here recolours every amber-* and emerald-* class in the app at once. */
+@theme {
+  --color-amber-50: #fbf7ea;
+  --color-amber-100: #f5ecd2;
+  --color-amber-200: #ecdaa8;
+  --color-amber-300: #e3c680;
+  --color-amber-400: #d6b160;
+  --color-amber-500: #bb9441;
+  --color-amber-600: #9b7631;
+  --color-amber-700: #7c5b27;
+  --color-amber-800: #5e4421;
+  --color-amber-900: #3f2e18;
+  --color-amber-950: #241a0e;
+  --color-emerald-50: #eef6f2;
+  --color-emerald-100: #d9ebe2;
+  --color-emerald-200: #b6d8c8;
+  --color-emerald-300: #8cc1a9;
+  --color-emerald-400: #58a487;
+  --color-emerald-500: #33876b;
+  --color-emerald-600: #236d55;
+  --color-emerald-700: #1b5844;
+  --color-emerald-800: #144536;
+  --color-emerald-900: #0d3026;
+  --color-emerald-950: #07201a;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -26,7 +53,7 @@
 .mc-section { background: radial-gradient(ellipse at 80% 20%, #0d4a36 0%, transparent 55%), linear-gradient(180deg, #061a14, #04120e); }
 .mc-heading { color: #faf8f4; }
 .mc-body { color: rgb(209 250 229 / 0.8); }
-.mc-cta { border-color: rgb(252 211 77 / 0.7); color: #fcd34d; }
+.mc-cta { border-color: rgb(227 198 128 / 0.7); color: #e3c680; }
 .mc-chip { border-color: rgb(167 243 208 / 0.3); color: #d1fae5; background: rgb(6 26 20 / 0.5); }
 
 /* ---------- Light theme: motion chapters ---------- */
@@ -76,7 +103,7 @@ html:not([data-theme="light"]) .bg-sky-100 { background-color: #0c2d48 !importan
 html:not([data-theme="light"]) .text-emerald-900,
 html:not([data-theme="light"]) .text-emerald-950 { color: #a7f3d0 !important; }
 html:not([data-theme="light"]) .text-amber-800,
-html:not([data-theme="light"]) .text-amber-950 { color: #fcd34d !important; }
+html:not([data-theme="light"]) .text-amber-950 { color: #e3c680 !important; }
 html:not([data-theme="light"]) .border-emerald-200,
 html:not([data-theme="light"]) .border-emerald-100,
 html:not([data-theme="light"]) .border-rose-200,

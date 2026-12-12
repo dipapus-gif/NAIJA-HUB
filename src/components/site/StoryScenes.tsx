@@ -36,8 +36,8 @@ export function SceneDawn() {
   return (
     <Svg id="dawn">
       <defs>
-        <linearGradient id="sk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#06231c" /><stop offset="0.55" stopColor="#1d5a43" /><stop offset="1" stopColor="#f2a93b" /></linearGradient>
-        <radialGradient id="sun1"><stop offset="0" stopColor="#ffe9a8" /><stop offset="0.5" stopColor="#ffc24d" stopOpacity="0.85" /><stop offset="1" stopColor="#ffc24d" stopOpacity="0" /></radialGradient>
+        <linearGradient id="sk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#06231c" /><stop offset="0.55" stopColor="#1d5a43" /><stop offset="1" stopColor="#cfa656" /></linearGradient>
+        <radialGradient id="sun1"><stop offset="0" stopColor="#ffe9a8" /><stop offset="0.5" stopColor="#e3c680" stopOpacity="0.85" /><stop offset="1" stopColor="#e3c680" stopOpacity="0" /></radialGradient>
       </defs>
       <rect width="1600" height="900" fill="url(#sk1)" />
       <g className="nh-sunrise"><circle cx="1080" cy="640" r="330" fill="url(#sun1)" /><circle cx="1080" cy="640" r="92" fill="#fff1c4" /></g>
@@ -60,7 +60,7 @@ export function SceneMarket() {
     <g key={i} transform={`translate(${x} 470)`}>
       {Array.from({ length: 8 }, (_, k) => <path key={k} d={`M${k * 44} 0 h44 l-8 70 h-44z`} fill={k % 2 ? c1 : c2} />)}
       <rect x="6" y="70" width="350" height="190" fill="#3b2410" opacity="0.85" />
-      {[0, 1, 2, 3, 4].map((k) => <circle key={k} cx={50 + k * 62} cy="238" r="26" fill={["#e5532d", "#f2a93b", "#6bbf4a", "#f2a93b", "#e5532d"][k]} />)}
+      {[0, 1, 2, 3, 4].map((k) => <circle key={k} cx={50 + k * 62} cy="238" r="26" fill={["#e5532d", "#cfa656", "#6bbf4a", "#cfa656", "#e5532d"][k]} />)}
     </g>
   );
   return (
@@ -68,7 +68,7 @@ export function SceneMarket() {
       <defs><linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0e3b2c" /><stop offset="1" stopColor="#6a4a1c" /></linearGradient></defs>
       <rect width="1600" height="900" fill="url(#sk2)" />
       <circle cx="260" cy="190" r="120" fill="#ffd27a" opacity="0.5" />
-      {awning(90, "#f2a93b", "#fff3d1", 0)}{awning(500, "#e5532d", "#fff3d1", 1)}{awning(910, "#2f9e6a", "#fff3d1", 2)}
+      {awning(90, "#cfa656", "#fff3d1", 0)}{awning(500, "#e5532d", "#fff3d1", 1)}{awning(910, "#2f9e6a", "#fff3d1", 2)}
       <rect y="730" width="1600" height="170" fill="#2a1a0a" />
       <g transform="translate(1290 360)">
         <rect width="190" height="360" rx="22" fill="#d9362b" /><rect x="22" y="36" width="146" height="90" rx="10" fill="#10231c" />
@@ -96,7 +96,7 @@ export function SceneShield() {
       {[0, 1, 2, 3].map((i) => <circle key={i} cx="1000" cy="450" r={180 + i * 110} fill="none" stroke="#7dffb0" strokeOpacity={0.35 - i * 0.07} className="nh-ring" style={{ animationDelay: `${i * 0.7}s` }} />)}
       <g transform="translate(1000 450)">
         <path d="M0 -230 L190 -160 V30 Q190 170 0 250 Q-190 170 -190 30 V-160Z" fill="#0b4d38" stroke="#7dffb0" strokeWidth="8" />
-        <path d="M-80 10 L-22 70 L96 -66" fill="none" stroke="#f5b82e" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M-80 10 L-22 70 L96 -66" fill="none" stroke="#d6b160" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
       </g>
       <g transform="translate(640 230)">
         <rect width="270" height="500" rx="38" fill="#071f17" stroke="#7dffb0" strokeWidth="5" />
@@ -116,15 +116,15 @@ export function SceneNaira() {
     <Svg id="naira">
       <defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#071d33" /><stop offset="1" stopColor="#0f4a3a" /></linearGradient></defs>
       <rect width="1600" height="900" fill="url(#g4)" />
-      <text x="1080" y="640" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="700" fontSize="640" fill="#f5b82e" opacity="0.16">₦</text>
+      <text x="1080" y="640" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="700" fontSize="640" fill="#d6b160" opacity="0.16">₦</text>
       <g transform="translate(860 150) scale(0.85)">
-        <rect width="420" height="540" rx="34" fill="#0a1a2a" stroke="#f5b82e" strokeWidth="5" />
+        <rect width="420" height="540" rx="34" fill="#0a1a2a" stroke="#d6b160" strokeWidth="5" />
         <rect x="28" y="30" width="364" height="110" rx="14" fill="#0e3b2c" /><text x="372" y="112" textAnchor="end" fontFamily="monospace" fontSize="60" fill="#7dffb0">₦412,500</text>
-        {Array.from({ length: 16 }, (_, i) => <rect key={i} x={28 + (i % 4) * 94} y={170 + Math.floor(i / 4) * 86} width="80" height="70" rx="14" fill={i % 4 === 3 ? "#f5b82e" : "#16324a"} />)}
+        {Array.from({ length: 16 }, (_, i) => <rect key={i} x={28 + (i % 4) * 94} y={170 + Math.floor(i / 4) * 86} width="80" height="70" rx="14" fill={i % 4 === 3 ? "#d6b160" : "#16324a"} />)}
       </g>
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
         <g key={i} className="nh-fall" style={{ animationDelay: `${i * 0.9}s`, animationDuration: `${6 + (i % 3)}s` }}>
-          <circle cx={820 + i * 100} cy="-40" r="34" fill="#f5b82e" /><text x={820 + i * 100} y="-28" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="700" fontSize="38" fill="#7a5200">₦</text>
+          <circle cx={820 + i * 100} cy="-40" r="34" fill="#d6b160" /><text x={820 + i * 100} y="-28" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="700" fontSize="38" fill="#7a5200">₦</text>
         </g>
       ))}
       <g transform="translate(560 760)" fontFamily="monospace" fontSize="38" fill="#cfe9ff"><text>VAT 7.5%</text><text y="56" fill="#7dffb0">PAYE ✓</text></g>
@@ -139,7 +139,7 @@ export function SceneAjo() {
       <defs><radialGradient id="g5" cx="0.5" cy="0.5" r="0.75"><stop offset="0" stopColor="#8a5a14" /><stop offset="1" stopColor="#1d1208" /></radialGradient></defs>
       <rect width="1600" height="900" fill="url(#g5)" />
       <g transform="translate(980 450)">
-        <circle r="300" fill="none" stroke="#f5b82e" strokeOpacity="0.3" strokeDasharray="8 14" className="nh-spin" />
+        <circle r="300" fill="none" stroke="#d6b160" strokeOpacity="0.3" strokeDasharray="8 14" className="nh-spin" />
         <g className="nh-spin" style={{ animationDuration: "26s" }}>
           {Array.from({ length: n }, (_, i) => {
             const a = (i / n) * Math.PI * 2;
@@ -147,17 +147,17 @@ export function SceneAjo() {
             const y = Math.sin(a) * 300;
             return (
               <g key={i} transform={`translate(${x} ${y})`}>
-                <circle r="44" fill={["#f5b82e", "#e5532d", "#2f9e6a", "#fff3d1"][i % 4]} /><circle cy="-12" r="14" fill="#2a1a0a" opacity="0.55" /><path d="M-22 22 q22 -22 44 0" fill="none" stroke="#2a1a0a" strokeOpacity="0.55" strokeWidth="7" />
+                <circle r="44" fill={["#d6b160", "#e5532d", "#2f9e6a", "#fff3d1"][i % 4]} /><circle cy="-12" r="14" fill="#2a1a0a" opacity="0.55" /><path d="M-22 22 q22 -22 44 0" fill="none" stroke="#2a1a0a" strokeOpacity="0.55" strokeWidth="7" />
               </g>
             );
           })}
         </g>
-        <circle r="120" fill="#3b2410" stroke="#f5b82e" strokeWidth="8" />
-        <text textAnchor="middle" y="26" fontFamily="Georgia, serif" fontWeight="700" fontSize="78" fill="#f5b82e">₦</text>
+        <circle r="120" fill="#3b2410" stroke="#d6b160" strokeWidth="8" />
+        <text textAnchor="middle" y="26" fontFamily="Georgia, serif" fontWeight="700" fontSize="78" fill="#d6b160">₦</text>
       </g>
       <g transform="translate(560 90)" fontFamily="Georgia, serif" fill="#fff3d1">
         <text fontSize="40" fontWeight="700">Round 3 of 8</text>
-        <text y="46" fontSize="28" fill="#f5b82e">Ada collects ₦400,000</text>
+        <text y="46" fontSize="28" fill="#d6b160">Ada collects ₦400,000</text>
         <text y="86" fontSize="24" opacity="0.8">8 of 8 paid ✓</text>
       </g>
     </Svg>
