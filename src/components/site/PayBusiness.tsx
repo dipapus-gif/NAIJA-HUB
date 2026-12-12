@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ForeignEstimate } from "@/components/site/ForeignEstimate";
 
 type Props = { code: string; name: string; percent: number; minNaira: number; maxNaira: number; limits: { minNaira: number; maxNaira: number }; enabled: boolean };
 const f = (n: number) => "₦" + n.toLocaleString("en-NG", { maximumFractionDigits: 2 });
@@ -41,6 +42,7 @@ export function PayBusiness({ code, name, percent, minNaira, maxNaira, limits, e
           <div className="flex justify-between font-bold border-t border-emerald-900/40 pt-1"><dt>You pay</dt><dd>{f(amt + fee)}</dd></div>
         </dl>
       )}
+      {valid && <ForeignEstimate naira={amt + fee} />}
       {msg && <p className="mt-3 text-sm text-red-400">{msg}</p>}
       <button type="button" disabled={!enabled || !valid || !email || busy} onClick={pay} className="mt-4 w-full rounded-lg bg-amber-400 text-stone-950 font-bold py-3 disabled:opacity-40 cursor-pointer">{busy ? "Starting…" : "Pay with Paystack"}</button>
       <p className="mt-3 text-[11px] opacity-60">Card details are entered on Paystack and never reach Naija Hub. Limit {f(limits.minNaira)} to {f(limits.maxNaira)}.</p>

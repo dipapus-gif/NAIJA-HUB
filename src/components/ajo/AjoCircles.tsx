@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ForeignEstimate } from "@/components/site/ForeignEstimate";
 import { NG_BANKS } from "@/lib/banks";
 import { AjoLogo } from "@/components/ajo/AjoLogo";
 import { useCallback, useEffect, useState } from "react";
@@ -231,6 +232,7 @@ function Detail({ id, onBack }: { id: number; onBack: () => void }) {
               {c.direct.collectorReady ? (
                 <>
                   <p className="text-xs text-stone-600 mt-1">Goes straight to {collector?.name}’s verified account{c.direct.collectorAccountName ? ` (${c.direct.collectorAccountName})` : ""}. Naija Hub adds a fee of {naira(c.direct.feeNaira)} and does not hold the money. You pay {naira(c.amount + c.direct.feeNaira)} in total.</p>
+                  <ForeignEstimate naira={c.amount + c.direct.feeNaira} />
                   <button disabled={busy} className={`${btnCls} mt-2`} onClick={payDirect}>Pay with Paystack</button>
                 </>
               ) : <p className="text-xs text-stone-600 mt-1">{collector?.name} has not added a verified payout account yet, so in-app payment is not available this round. You can still pay by bank transfer below.</p>}

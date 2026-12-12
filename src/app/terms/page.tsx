@@ -46,6 +46,8 @@ export default function TermsPage() {
 
       <p>Ajo circles: when you pay a contribution in the app, the money goes through Paystack straight to the verified bank account of that round’s collector. Naija Hub does not hold, pool or lend the money and only adds its service fee on top of your contribution. A circle is an arrangement between its members: Naija Hub does not guarantee that any member will keep paying, and does not recover money if someone stops. Only join circles run by people you trust. Fees are not refundable once a contribution has been paid to the collector.</p>
 
+      <p>Paying from abroad: foreign Visa and Mastercard cards can be used where your card allows international online payments. Every charge is made in naira. Any amount shown in dollars, pounds, euros or Canadian dollars is only an estimate at the mid-market rate; your bank or card company sets the actual rate and may add its own fees.</p>
+
       <h2>8. Availability and changes</h2>
       <p>We try to keep the Service running but provide it “as is” and “as available”, without warranties of any kind. We may change, suspend or discontinue features at any time. We may update these Terms; if changes are material we will give notice in the Service. Continued use after changes means you accept them.</p>
 

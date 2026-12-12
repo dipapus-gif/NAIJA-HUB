@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ForeignEstimate } from "@/components/site/ForeignEstimate";
 import { BrandIcon, Initials } from "@/components/site/BrandIcon";
 import { AIRTIME, DATA, DISCOS, EDU, INTERNET, TV, VERIFIABLE } from "@/lib/vtpass.names";
 
@@ -101,6 +102,7 @@ export function PayBills({ kind, percent, minNaira, maxNaira, enabled }: { kind:
           <div className="flex justify-between font-bold border-t border-emerald-900/40 pt-1"><dt>You pay</dt><dd>{f(base + fee)}</dd></div>
         </dl>
       )}
+      {valid && <ForeignEstimate naira={base + fee} />}
       {msg && <p className="mt-3 text-sm text-red-400">{msg}</p>}
       <button type="button" disabled={!enabled || !valid || !email || !target || (service === "jamb" && !phone) || busy || (needsCheck && !holder)} onClick={pay} className="mt-4 w-full rounded-lg bg-amber-400 text-stone-950 font-bold py-3 disabled:opacity-40 cursor-pointer">{busy ? "Starting…" : "Pay with Paystack"}</button>
     </div>

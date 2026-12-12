@@ -24,6 +24,8 @@ export default function PrivacyPage() {
 
       <p><b>Company icons.</b> The Pay page shows each company’s own small site icon, loaded from Google’s icon service (or DuckDuckGo’s if Google’s is not available). They receive your IP address and the company’s domain when the page loads.</p>
 
+      <p><b>Exchange rates.</b> To show estimates in your currency, our server fetches mid-market rates from open.er-api.com. Your currency choice is kept only on your device.</p>
+
       <h2>2. Data that stays on your device</h2>
       <p>Bills, local Ajo/Esusu notes, saved beneficiaries, blocklists, personal prices, light history and all Toolkit records are stored in your device’s local storage. We do not receive them, and clearing your browser data deletes them.</p>
 
