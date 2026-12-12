@@ -275,7 +275,7 @@ export function MotionStage({ lang, onJump }: { lang: Lang; onJump: (utility: st
                     <span
                       key={c}
                       style={{ animationDuration: `${3 + (i % 3) * 0.6}s`, animationDelay: `${i * 0.25}s` }}
-                      className="nh-float px-3 py-1.5 bg-stone-100/90 text-stone-900 text-[10px] tracking-[0.2em] font-semibold"
+                      className="nh-float px-3 py-1.5 bg-maroon-700/90 border border-amber-300/50 text-amber-200 text-[10px] tracking-[0.2em] font-semibold"
                     >
                       {c}
                     </span>

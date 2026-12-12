@@ -68,12 +68,12 @@ export function PayHome({ percent, minNaira, maxNaira, billsEnabled }: { percent
 
       {SECTIONS.map((sec) => (
         <section key={sec.title} className="mt-6">
-          <h2 className="font-bold text-sm uppercase tracking-wide opacity-70">{sec.title}</h2>
+          <h2 className="font-bold text-sm uppercase tracking-wide flex items-center gap-2"><span className="w-1 h-4 rounded-sm bg-maroon-500" aria-hidden />{sec.title}</h2>
           <div className="mt-2 grid grid-cols-3 sm:grid-cols-4 gap-2">
             {sec.tiles.map(({ id, label, Icon, kind: k, href, ext, logo, own, soon, note }) => {
               const inner = <>{own ? <AjoLogo size={28} /> : <Mark domain={logo} Icon={Icon} />}<span>{label}</span>{soon && <span className="text-[10px] font-normal opacity-70">Coming soon</span>}{note && <span className="text-[10px] font-normal opacity-70">{note}</span>}</>;
               if (soon) return <div key={id} className={`${tileCls} border-emerald-900/30 opacity-50`} aria-disabled>{inner}</div>;
-              if (k) return <button key={id} type="button" onClick={() => { setKind(k); document.getElementById("pay-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`${tileCls} cursor-pointer ${kind === k ? "border-amber-400 bg-amber-400/10" : "border-emerald-800/60 hover:border-amber-400"}`}>{inner}</button>;
+              if (k) return <button key={id} type="button" onClick={() => { setKind(k); document.getElementById("pay-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`${tileCls} cursor-pointer ${kind === k ? "border-amber-400 bg-maroon-700/40" : "border-emerald-800/60 hover:border-amber-400"}`}>{inner}</button>;
               if (ext) return <a key={id} href={ext} target="_blank" rel="noopener noreferrer" className={`${tileCls} border-emerald-800/60 hover:border-amber-400`}>{inner}</a>;
               return <Link key={id} href={href!} className={`${tileCls} border-emerald-800/60 hover:border-amber-400`}>{inner}</Link>;
             })}

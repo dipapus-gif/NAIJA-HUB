@@ -363,6 +363,7 @@ export function NaijaHubExperience() {
 
       {/* Sticky Navigation Bar */}
       <header className="sticky top-0 z-40 bg-[#061A14]/95 border-b border-emerald-900/80">
+        <div className="nh-tricolor h-[3px] w-full" aria-hidden />
         <LangBar />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           {/* Brand Logo */}

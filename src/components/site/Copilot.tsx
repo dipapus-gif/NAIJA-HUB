@@ -54,7 +54,7 @@ export function Copilot() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open AI co-pilot"
-          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 pl-3 pr-4 py-3 rounded-full bg-amber-400 text-stone-950 font-bold text-sm shadow-xl shadow-black/30 hover:bg-amber-300 transition cursor-pointer"
+          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 pl-3 pr-4 py-3 rounded-full bg-maroon-600 text-amber-200 border border-amber-400/60 font-bold text-sm shadow-xl shadow-black/40 hover:bg-maroon-500 transition cursor-pointer"
         >
           <Sparkles className="w-4 h-4" /> Co-pilot
         </button>
@@ -68,7 +68,7 @@ export function Copilot() {
         >
           <header className="flex items-center justify-between px-4 py-3 bg-emerald-950 border-b border-emerald-800">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-full bg-amber-400 text-stone-950 flex items-center justify-center"><Bot className="w-4 h-4" /></span>
+              <span className="w-8 h-8 rounded-full bg-maroon-600 text-amber-200 border border-amber-400/60 flex items-center justify-center"><Bot className="w-4 h-4" /></span>
               <div>
                 <div className="font-display font-bold text-sm leading-none">Naija Hub Co-pilot</div>
                 <div className="text-[10px] text-emerald-300 font-mono mt-0.5">EN · PIDGIN</div>

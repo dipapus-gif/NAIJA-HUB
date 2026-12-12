@@ -25,7 +25,22 @@
   --color-emerald-800: #144536;
   --color-emerald-900: #0d3026;
   --color-emerald-950: #07201a;
+  /* Third colour: deep maroon, used sparingly so it stands out against the green and gold. */
+  --color-maroon-50: #fbeff0;
+  --color-maroon-100: #f4d9dc;
+  --color-maroon-200: #e8b3ba;
+  --color-maroon-300: #d6808c;
+  --color-maroon-400: #bd4f5f;
+  --color-maroon-500: #9c2e42;
+  --color-maroon-600: #7f2236;
+  --color-maroon-700: #661b2c;
+  --color-maroon-800: #4e1522;
+  --color-maroon-900: #380f19;
+  --color-maroon-950: #220910;
 }
+
+/* Tri-colour signature line: green, gold, maroon. */
+.nh-tricolor { background: linear-gradient(90deg, #1b5844 0 34%, #d6b160 34% 67%, #7f2236 67% 100%); }
 
 @layer base {
   html {
@@ -50,7 +65,7 @@
 .mc-serif { font-family: var(--font-serif), Georgia, serif; }
 
 /* Motion chapters — dark (default) */
-.mc-section { background: radial-gradient(ellipse at 80% 20%, #0d4a36 0%, transparent 55%), linear-gradient(180deg, #061a14, #04120e); }
+.mc-section { background: radial-gradient(ellipse at 80% 20%, #0d4a36 0%, transparent 55%), radial-gradient(ellipse at 10% 95%, rgb(127 34 54 / 0.32) 0%, transparent 50%), linear-gradient(180deg, #061a14, #04120e); }
 .mc-heading { color: #faf8f4; }
 .mc-body { color: rgb(209 250 229 / 0.8); }
 .mc-cta { border-color: rgb(227 198 128 / 0.7); color: #e3c680; }
